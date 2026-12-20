@@ -119,6 +119,20 @@ class SiteFetchRuleTest {
         val bundled = SiteRuleIndex.fromJson(asset)
         assertEquals("Mozilla/5.0 (compatible; Google-InspectionTool/1.0)", bundled.ruleFor("https://www.nytimes.com/2026/12/20/world/asia/x.html")?.userAgent)
         assertEquals("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", bundled.ruleFor("https://sfstandard.com/2026/12/19/senate-passes-valkyries-resolution-ted-cruz-adam-schiff/")?.userAgent)
-        assertNull(bundled.ruleFor("https://www.technologyreview.com/2026/12/18/x/"))
+        val nyt = bundled.ruleFor("https://www.nytimes.com/2026/12/20/world/asia/x.html")
+        assertEquals("Mozilla/5.0 (compatible; Google-InspectionTool/1.0)", nyt?.userAgent)
+        assertTrue(nyt?.blocksUrl("https://www.nytimes.com/meter.js") == true)
+        assertTrue(nyt?.blocksUrl("https://www.nytimes.com/svc/onsite-messaging/query?x=1") == true)
+        assertTrue(nyt?.blocksUrl("https://www.nytimes.com/2026/12/20/world/asia/x.html") == false)
+        val mit = bundled.ruleFor("https://www.technologyreview.com/2026/12/18/x/")
+        assertTrue(mit?.blocksUrl("https://cdn.tinypass.com/api/tinypass.min.js") == true)
+    }
+
+    @Test
+    fun `blocks urls matching block regex`() {
+        val rule = SiteFetchRule(blockRegex = "\\.example\\.com\\/meter\\.js")
+        assertTrue(rule.blocksUrl("https://www.example.com/meter.js"))
+        assertFalse(rule.blocksUrl("https://www.example.com/article"))
+        assertFalse(SiteFetchRule().blocksUrl("https://www.example.com/meter.js"))
     }
 }

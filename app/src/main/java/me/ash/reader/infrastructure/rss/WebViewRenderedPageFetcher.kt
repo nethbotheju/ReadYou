@@ -13,6 +13,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.resume
@@ -33,11 +34,27 @@ constructor(
 ) : RenderedPageFetcher {
 
     private val mutex = Mutex()
+    private val prefs by lazy {
+        context.getSharedPreferences("webview_fetcher", Context.MODE_PRIVATE)
+    }
 
     override suspend fun fetchHtml(url: String, rule: SiteFetchRule?): String? =
         mutex.withLock {
-            withContext(Dispatchers.Main.immediate) { load(url, rule) }
+            withContext(Dispatchers.Main.immediate) {
+                resetLegacyCookiesIfNeeded()
+                load(url, rule)
+            }
         }
+
+    private suspend fun resetLegacyCookiesIfNeeded() {
+        if (prefs.getBoolean(KEY_COOKIE_RESET, false)) return
+        suspendCancellableCoroutine { continuation ->
+            CookieManager.getInstance().removeAllCookies {
+                prefs.edit().putBoolean(KEY_COOKIE_RESET, true).apply()
+                if (continuation.isActive) continuation.resume(Unit)
+            }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     private suspend fun load(url: String, rule: SiteFetchRule?): String? =
@@ -107,6 +124,28 @@ constructor(
 
             webView.webViewClient =
                 object : WebViewClient() {
+                    override fun shouldInterceptRequest(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                    ): WebResourceResponse? {
+                        val requestUrl = request?.url?.toString()
+                        if (request?.isForMainFrame == false &&
+                            requestUrl != null &&
+                            rule?.blocksUrl(requestUrl) == true
+                        ) {
+                            Timber.tag("WebViewFetch").d("Blocked %s", requestUrl)
+                            return WebResourceResponse(
+                                "text/plain",
+                                "utf-8",
+                                403,
+                                "Blocked",
+                                emptyMap(),
+                                ByteArrayInputStream(ByteArray(0)),
+                            )
+                        }
+                        return null
+                    }
+
                     override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                         readyStreak = 0
                     }
@@ -183,6 +222,7 @@ constructor(
     }
 
     private companion object {
+        const val KEY_COOKIE_RESET = "cookies_reset_v1"
         const val TIMEOUT_MS = 25_000L
         const val FIRST_POLL_DELAY_MS = 1_200L
         const val POLL_INTERVAL_MS = 700L

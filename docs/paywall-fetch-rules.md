@@ -15,7 +15,7 @@ the equivalent flags from **Bypass Paywalls Clean** (BPC).
 | Distribution repo | https://gitflic.ru/project/magnolia1234/bpc_uploads |
 | Distribution commit | `6ab4002106b4deafd0da851218021e91fd288695` |
 | Generated | 2026-12-20 |
-| Rules | 64 domains |
+| Rules | 608 domains (64 header rules, 569 script-block rules) |
 | License | MIT (`docs/third-party/Bypass-Paywalls-Clean-LICENSE.txt`) |
 
 The same metadata is embedded in `source` inside
@@ -24,22 +24,24 @@ version the rules came from.
 
 ## What is ported
 
-Only rules that change HTTP headers on the article-page request:
+Rules that change HTTP headers on the article-page request:
 
 - `useragent: googlebot|bingbot|facebookbot` and `useragent_custom`
 - `referer` and `referer_custom`
 - `random_ip` (stored as a mode: `random`, `eu`, `private_lan`; generated per request)
 - `headers_custom` (e.g. Haaretz app headers)
 - `headers_filter` (stored as `urlPattern`; headers only applied when the URL matches)
+- `block_regex` (stored as `blockRegex`): enforced in the WebView fallback, where
+  subresource requests matching the pattern (e.g. nytimes.com `meter.js` and
+  `svc/onsite-messaging/query`) are blocked with an empty 403 response
 - `group` and `exception` entries are expanded per domain, so every generated
   rule applies to a concrete domain and its subdomains
 
-Not ported (not needed by this fetch path, or requires a browser/WebView):
+Not ported (requires content scripts or different request handling):
 
-- `block_regex` / blocking paywall scripts: the fetch does not execute JavaScript,
-  so blocked scripts never run anyway
-- `allow_cookies` / `remove_cookies*`: the fetch client does not send site cookies
-- Content-script DOM fixes, AMP redirects, archive fallbacks
+- `allow_cookies` / `remove_cookies*`: the HTTP client does not send site cookies;
+  the WebView keeps cookies so challenges like DataDome can complete
+- Content-script DOM fixes, AMP redirects, archive fallbacks, general script list
 
 Sites without a header rule (e.g. MIT Technology Review) still work when the
 full article is present in the returned HTML and only a client-side paywall
@@ -61,6 +63,12 @@ passes the rendered DOM to Readability.
   (`ReaderWorker`); pages that need it are fetched on demand when opened.
 - WebView cookies persist in the WebView cookie store, which lets challenges
   like DataDome set their cookie once and pass on subsequent loads.
+- Script blocking uses `WebViewClient.shouldInterceptRequest`: requests matching
+  the rule's `blockRegex` get an empty 403 response. This stops meter/paywall
+  scripts (NYT's `meter.js` etc.) from gating the page.
+- The first WebView fetch after upgrading from the previous build clears stale
+  WebView cookies once, and the full-content cache directory is now
+  `readability_v2` so cached paywalled snippets are discarded and refetched.
 
 The extension's runtime `sites_updated.json` overlay is not applied; this
 snapshot tracks the released extension version only. The extension uses a

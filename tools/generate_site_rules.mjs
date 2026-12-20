@@ -98,6 +98,9 @@ function headerRuleFor(rule, domain) {
   const urlPattern = regexSource(rule.headers_filter, domain)
   if (urlPattern) out.urlPattern = urlPattern
 
+  const blockRegex = regexSource(rule.block_regex, domain)
+  if (blockRegex) out.blockRegex = blockRegex
+
   if (rule.useragent === 'googlebot') {
     out.userAgent = UA_GOOGLEBOT
     out.referer = REFERERS.google

@@ -21,7 +21,7 @@ constructor(
     private val rssHelper: RssHelper,
     private val accountService: AccountService,
 ) {
-    private val cacheDir = context.cacheDir.resolve("readability")
+    private val cacheDir = context.cacheDir.resolve("readability_v2")
     private val md = MessageDigest.getInstance("SHA-256")
 
     private val currentCacheDir: File

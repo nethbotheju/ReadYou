@@ -25,15 +25,22 @@ data class SiteFetchRule(
     val xForwardedForMode: String? = null,
     val headers: Map<String, String> = emptyMap(),
     val urlPattern: String? = null,
+    val blockRegex: String? = null,
 ) {
     private val urlRegex: Regex? by lazy {
         urlPattern?.let { pattern -> runCatching { Regex(pattern) }.getOrNull() }
+    }
+
+    private val blockUrlRegex: Regex? by lazy {
+        blockRegex?.let { pattern -> runCatching { Regex(pattern) }.getOrNull() }
     }
 
     fun appliesTo(url: String): Boolean {
         if (urlPattern == null) return true
         return urlRegex?.containsMatchIn(url) ?: false
     }
+
+    fun blocksUrl(url: String): Boolean = blockUrlRegex?.containsMatchIn(url) == true
 }
 
 @Serializable
