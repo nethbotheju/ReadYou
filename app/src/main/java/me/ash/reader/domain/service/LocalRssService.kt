@@ -8,6 +8,7 @@ import java.util.Date
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CancellationException
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.data.SyncProgress
 import me.ash.reader.domain.data.SyncLogger
 import me.ash.reader.domain.model.account.AccountType
@@ -71,10 +72,11 @@ constructor(
             }
             val feedsToSync =
                 when {
-                    feedId != null -> listOfNotNull(feedDao.queryById(feedId))
-                    groupId != null -> feedDao.queryByGroupId(accountId, groupId)
-                    else -> feedDao.queryAll(accountId)
-                }
+                        feedId != null -> listOfNotNull(feedDao.queryById(feedId))
+                        groupId != null -> feedDao.queryByGroupId(accountId, groupId)
+                        else -> feedDao.queryAll(accountId)
+                    }
+                    .filterNot { AiDigest.isAiDigestFeed(it) }
 
             val progress = refreshFeeds(
                 feeds = feedsToSync,

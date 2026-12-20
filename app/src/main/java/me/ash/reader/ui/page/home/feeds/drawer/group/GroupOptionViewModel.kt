@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.model.group.Group
 import me.ash.reader.domain.service.RssService
 import me.ash.reader.infrastructure.di.ApplicationScope
@@ -40,7 +41,9 @@ class GroupOptionViewModel @Inject constructor(
     init {
         viewModelScope.launch(ioDispatcher) {
             rssService.get().pullGroups().collect { groups ->
-                _groupOptionUiState.update { it.copy(groups = groups) }
+                _groupOptionUiState.update {
+                    it.copy(groups = groups.filterNot { group -> AiDigest.isAiDigestGroup(group) })
+                }
             }
         }
     }

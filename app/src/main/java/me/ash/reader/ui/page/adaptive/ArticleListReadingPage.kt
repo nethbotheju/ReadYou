@@ -212,6 +212,14 @@ fun ArticleListReaderPage(
                             }
                         },
                         onNavigateToStylePage = onNavigateToStylePage,
+                        onOpenArticle = { articleId ->
+                            scope.launch {
+                                navigator.navigateTo(
+                                    pane = ListDetailPaneScaffoldRole.Detail,
+                                    contentKey = ArticleData(articleId = articleId, listIndex = null),
+                                )
+                            }
+                        },
                     )
                 }
             }

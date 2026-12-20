@@ -16,6 +16,7 @@ import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.domain.model.group.Group
 import me.ash.reader.domain.model.group.GroupWithFeed
 import me.ash.reader.domain.service.AccountService
+import me.ash.reader.domain.service.AiDigestStore
 import me.ash.reader.domain.service.LocalRssService
 import me.ash.reader.domain.service.RssService
 import me.ash.reader.infrastructure.preference.Settings
@@ -76,7 +77,9 @@ class GroupWithFeedsListUseCaseTest {
             whenever(rss.get()).thenReturn(service)
             whenever(rss.get(account.type.id)).thenReturn(service)
 
-            val useCase = GroupWithFeedsListUseCase(scope, Dispatchers.Unconfined, settings, rss, filters, diffs, accounts)
+            val aiDigestStore = mock<AiDigestStore>()
+            whenever(aiDigestStore.ensureDigestFeed(1)).thenReturn(feed)
+            val useCase = GroupWithFeedsListUseCase(scope, Dispatchers.Unconfined, settings, rss, filters, diffs, accounts, aiDigestStore)
             assertTrue("Collectors accessed uninitialized state: $errors", errors.isEmpty())
             if (!initiallyReady) accountFlow.value = account
             val result = withTimeout(2_000) { useCase.groupWithFeedListFlow.first { it.isNotEmpty() } }

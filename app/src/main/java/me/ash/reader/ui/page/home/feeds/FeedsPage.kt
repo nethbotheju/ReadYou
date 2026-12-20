@@ -61,6 +61,7 @@ import androidx.work.WorkInfo
 import kotlin.collections.set
 import kotlinx.coroutines.launch
 import me.ash.reader.R
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarPadding
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarStyle
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarTonalElevation
@@ -295,7 +296,11 @@ fun FeedsPage(
                                             .getOrPut(group.id, groupListExpand::value)
                                             .not()
                                 },
-                                onLongClick = { scope.launch { groupDrawerState.show() } },
+                                onLongClick = {
+                                    if (!AiDigest.isAiDigestGroup(group)) {
+                                        scope.launch { groupDrawerState.show() }
+                                    }
+                                },
                             ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = group, feed = null)
@@ -316,7 +321,11 @@ fun FeedsPage(
                                         )
                                         navigationToFlow()
                                     },
-                                    onLongClick = { scope.launch { feedDrawerState.show() } },
+                                    onLongClick = {
+                                        if (!AiDigest.isAiDigestFeed(feed)) {
+                                            scope.launch { feedDrawerState.show() }
+                                        }
+                                    },
                                 )
                             }
                         }

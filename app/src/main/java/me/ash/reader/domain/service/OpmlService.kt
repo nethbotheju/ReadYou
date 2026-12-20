@@ -9,6 +9,7 @@ import be.ceau.opml.entity.Outline
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.model.feed.Feed
 import me.ash.reader.domain.repository.FeedDao
 import me.ash.reader.domain.repository.GroupDao
@@ -77,7 +78,9 @@ class OpmlService @Inject constructor(
                     null, null, null, null,
                     null, null, null, null,
                 ),
-                Body(groupDao.queryAllGroupWithFeed(accountId).map {
+                Body(groupDao.queryAllGroupWithFeed(accountId).filterNot {
+                        AiDigest.isAiDigestGroup(it.group)
+                    }.map {
                     Outline(
                         mutableMapOf(
                             "text" to it.group.name,
@@ -87,7 +90,7 @@ class OpmlService @Inject constructor(
                                 put("isDefault", (it.group.id == defaultGroup?.id).toString())
                             }
                         },
-                        it.feeds.map { feed ->
+                        it.feeds.filterNot { AiDigest.isAiDigestFeed(it) }.map { feed ->
                             Outline(
                                 mutableMapOf(
                                     "text" to feed.name,
