@@ -87,7 +87,7 @@ object SiteFetchRuleApplier {
         return builder
     }
 
-    internal fun randomIp(mode: String?, random: Random): String {
+    internal fun randomIp(mode: String?, random: Random = Random.Default): String {
         val firstOctetRange = when (mode) {
             "eu" -> 185..185
             "private_lan" -> 10..10

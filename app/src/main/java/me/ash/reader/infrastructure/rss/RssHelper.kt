@@ -17,6 +17,7 @@ import java.util.*
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -40,6 +41,10 @@ import timber.log.Timber
 val enclosureRegex = """<enclosure\s+url="([^"]+)"\s+type=".*"\s*/>""".toRegex()
 val imgRegex = """img.*?src=(["'])((?!data).*?)\1""".toRegex(RegexOption.DOT_MATCHES_ALL)
 
+internal const val MIN_FULL_CONTENT_TEXT_LENGTH = 500
+
+internal fun fullContentTextLength(html: String): Int = Jsoup.parse(html).text().length
+
 /** Some operations on RSS. */
 class RssHelper
 @Inject
@@ -48,6 +53,7 @@ constructor(
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
     private val okHttpClient: OkHttpClient,
     private val siteRuleRepository: SiteRuleRepository,
+    private val renderedPageFetcher: RenderedPageFetcher,
 ) {
 
     private val feedClient by lazy {
@@ -121,58 +127,106 @@ constructor(
     }
 
     @Throws(Exception::class)
-    suspend fun parseFullContent(link: String, title: String): String {
+    suspend fun parseFullContent(
+        link: String,
+        title: String,
+        allowRenderedFallback: Boolean = true,
+    ): String {
         return withContext(ioDispatcher) {
-            val request = Request.Builder().url(link)
-            siteRuleRepository.ruleFor(link)?.let { rule ->
-                SiteFetchRuleApplier.apply(rule, request)
+            val rule = siteRuleRepository.ruleFor(link)
+            val httpResult = runCatching { fetchFullContentViaHttp(link, title, rule) }
+            httpResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val httpContent = httpResult.getOrNull()
+            if (httpContent != null &&
+                fullContentTextLength(httpContent) >= MIN_FULL_CONTENT_TEXT_LENGTH) {
+                return@withContext httpContent
             }
-            val response = okHttpClient.newCall(request.build()).executeAsync()
-            if (response.commonIsSuccessful) {
-                val responseBody = response.body
-                val charset = responseBody.contentType()?.charset()
-                val content =
-                    responseBody.source().use {
-                        if (charset != null) {
-                            return@use it.readString(charset)
-                        }
+            if (!allowRenderedFallback) {
+                return@withContext httpContent
+                    ?: throw httpResult.exceptionOrNull()
+                        ?: IOException("Unable to extract article content")
+            }
 
-                        val peekContent = it.peek().readString(Charsets.UTF_8)
+            Timber.tag("FullContent")
+                .d(
+                    "HTTP extraction for %s yielded %d chars, trying WebView fallback",
+                    link,
+                    httpContent?.let(::fullContentTextLength) ?: 0,
+                )
+            val renderedResult = runCatching { renderedPageFetcher.fetchHtml(link, rule) }
+            renderedResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val renderedContent =
+                renderedResult.getOrNull()?.let { extractArticleContent(it, link, title) }
+            Timber.tag("FullContent")
+                .d(
+                    "WebView fallback for %s yielded %d chars",
+                    link,
+                    renderedContent?.let(::fullContentTextLength) ?: 0,
+                )
 
-                        val charsetFromMeta =
-                            runCatching {
-                                    val element =
-                                        Jsoup.parse(peekContent, link)
-                                            .selectFirst("meta[http-equiv=content-type]")
-                                    return@runCatching if (element == null) Charsets.UTF_8
-                                    else {
-                                        element
-                                            .attr("content")
-                                            .substringAfter("charset=")
-                                            .removeSurrounding("\"")
-                                            .lowercase()
-                                            .let { Charset.forName(it) }
-                                    }
-                                }
-                                .getOrDefault(Charsets.UTF_8)
-
-                        if (charsetFromMeta == Charsets.UTF_8) {
-                            peekContent
-                        } else {
-                            it.readString(charsetFromMeta)
-                        }
-                    }
-
-                val articleContent = Readability.parseToElement(content, link)
-                articleContent?.let {
-                    val h1Element = articleContent.selectFirst("h1")
-                    if (h1Element != null && h1Element.hasText() && h1Element.text() == title) {
-                        h1Element.remove()
-                    }
-                    articleContent.toString()
-                } ?: throw IOException("articleContent is null")
-            } else throw IOException(response.message)
+            listOfNotNull(httpContent, renderedContent).maxByOrNull(::fullContentTextLength)
+                ?: throw httpResult.exceptionOrNull()
+                    ?: IOException("Unable to extract article content")
         }
+    }
+
+    private suspend fun fetchFullContentViaHttp(
+        link: String,
+        title: String,
+        rule: SiteFetchRule?,
+    ): String {
+        val request = Request.Builder().url(link)
+        rule?.let { SiteFetchRuleApplier.apply(it, request) }
+        val response = okHttpClient.newCall(request.build()).executeAsync()
+        if (!response.commonIsSuccessful) {
+            response.close()
+            throw IOException("HTTP ${response.code} ${response.message}".trim())
+        }
+        val responseBody = response.body
+        val charset = responseBody.contentType()?.charset()
+        val content =
+            responseBody.source().use {
+                if (charset != null) {
+                    return@use it.readString(charset)
+                }
+
+                val peekContent = it.peek().readString(Charsets.UTF_8)
+
+                val charsetFromMeta =
+                    runCatching {
+                            val element =
+                                Jsoup.parse(peekContent, link)
+                                    .selectFirst("meta[http-equiv=content-type]")
+                            return@runCatching if (element == null) Charsets.UTF_8
+                            else {
+                                element
+                                    .attr("content")
+                                    .substringAfter("charset=")
+                                    .removeSurrounding("\"")
+                                    .lowercase()
+                                    .let { Charset.forName(it) }
+                            }
+                        }
+                        .getOrDefault(Charsets.UTF_8)
+
+                if (charsetFromMeta == Charsets.UTF_8) {
+                    peekContent
+                } else {
+                    it.readString(charsetFromMeta)
+                }
+            }
+
+        return extractArticleContent(content, link, title)
+            ?: throw IOException("Unable to extract article content")
+    }
+
+    private fun extractArticleContent(content: String, link: String, title: String): String? {
+        val articleContent = Readability.parseToElement(content, link) ?: return null
+        val h1Element = articleContent.selectFirst("h1")
+        if (h1Element != null && h1Element.hasText() && h1Element.text() == title) {
+            h1Element.remove()
+        }
+        return articleContent.toString()
     }
 
     suspend fun queryRssXml(

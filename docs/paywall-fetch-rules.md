@@ -45,6 +45,23 @@ Sites without a header rule (e.g. MIT Technology Review) still work when the
 full article is present in the returned HTML and only a client-side paywall
 overlay hides it.
 
+## WebView fallback
+
+Some sites cannot be fetched with plain HTTP at all: bot protection (e.g.
+DataDome on nytimes.com) rejects non-browser clients regardless of headers, or
+the article body is rendered by JavaScript. When the HTTP extraction fails or
+returns less than `MIN_FULL_CONTENT_TEXT_LENGTH` characters, `RssHelper` loads
+the article in an off-screen Android WebView with the matched site rule's
+headers/user-agent, waits for the page (and JS challenges) to render, and
+passes the rendered DOM to Readability.
+
+- `RenderedPageFetcher` / `WebViewRenderedPageFetcher` implement the fallback;
+  requests are serialized so only one hidden WebView runs at a time.
+- The fallback has a 25 second timeout and is skipped for background prefetch
+  (`ReaderWorker`); pages that need it are fetched on demand when opened.
+- WebView cookies persist in the WebView cookie store, which lets challenges
+  like DataDome set their cookie once and pass on subsequent loads.
+
 The extension's runtime `sites_updated.json` overlay is not applied; this
 snapshot tracks the released extension version only. The extension uses a
 mobile Googlebot user-agent when running in a mobile browser; the generated
