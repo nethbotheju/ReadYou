@@ -47,6 +47,7 @@ constructor(
     @ApplicationContext private val context: Context,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
     private val okHttpClient: OkHttpClient,
+    private val siteRuleRepository: SiteRuleRepository,
 ) {
 
     private val feedClient by lazy {
@@ -122,7 +123,11 @@ constructor(
     @Throws(Exception::class)
     suspend fun parseFullContent(link: String, title: String): String {
         return withContext(ioDispatcher) {
-            val response = response(okHttpClient, link)
+            val request = Request.Builder().url(link)
+            siteRuleRepository.ruleFor(link)?.let { rule ->
+                SiteFetchRuleApplier.apply(rule, request)
+            }
+            val response = okHttpClient.newCall(request.build()).executeAsync()
             if (response.commonIsSuccessful) {
                 val responseBody = response.body
                 val charset = responseBody.contentType()?.charset()

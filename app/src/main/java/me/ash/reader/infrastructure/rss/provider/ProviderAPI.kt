@@ -14,7 +14,7 @@ abstract class ProviderAPI(context: Context, clientCertificateAlias: String?) {
         clientCertificateAlias = clientCertificateAlias,
     )
         .newBuilder()
-        .addNetworkInterceptor(UserAgentInterceptor)
+        .addInterceptor(UserAgentInterceptor)
         .build()
 
     protected val gson: Gson = GsonBuilder().create()

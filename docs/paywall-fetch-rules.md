@@ -1,0 +1,92 @@
+# Site fetch rules (paywall bypass headers)
+
+ReadYou fetches full article HTML in `RssHelper.parseFullContent` (OkHttp) and
+extracts the body with Readability. Some sites only serve the complete article
+to specific clients, so the fetch applies per-domain HTTP header rules matching
+the equivalent flags from **Bypass Paywalls Clean** (BPC).
+
+## Current snapshot
+
+| | |
+|---|---|
+| Source | Bypass Paywalls Clean (Chrome extension) |
+| Version | **4.5.1.7** |
+| Upstream repo | https://gitflic.ru/project/magnolia1234/bypass-paywalls-chrome-clean |
+| Distribution repo | https://gitflic.ru/project/magnolia1234/bpc_uploads |
+| Distribution commit | `6ab4002106b4deafd0da851218021e91fd288695` |
+| Generated | 2026-12-20 |
+| Rules | 64 domains |
+| License | MIT (`docs/third-party/Bypass-Paywalls-Clean-LICENSE.txt`) |
+
+The same metadata is embedded in `source` inside
+`app/src/main/assets/site_rules.json`. Check that block to see which BPC
+version the rules came from.
+
+## What is ported
+
+Only rules that change HTTP headers on the article-page request:
+
+- `useragent: googlebot|bingbot|facebookbot` and `useragent_custom`
+- `referer` and `referer_custom`
+- `random_ip` (stored as a mode: `random`, `eu`, `private_lan`; generated per request)
+- `headers_custom` (e.g. Haaretz app headers)
+- `headers_filter` (stored as `urlPattern`; headers only applied when the URL matches)
+- `group` and `exception` entries are expanded per domain, so every generated
+  rule applies to a concrete domain and its subdomains
+
+Not ported (not needed by this fetch path, or requires a browser/WebView):
+
+- `block_regex` / blocking paywall scripts: the fetch does not execute JavaScript,
+  so blocked scripts never run anyway
+- `allow_cookies` / `remove_cookies*`: the fetch client does not send site cookies
+- Content-script DOM fixes, AMP redirects, archive fallbacks
+
+Sites without a header rule (e.g. MIT Technology Review) still work when the
+full article is present in the returned HTML and only a client-side paywall
+overlay hides it.
+
+The extension's runtime `sites_updated.json` overlay is not applied; this
+snapshot tracks the released extension version only. The extension uses a
+mobile Googlebot user-agent when running in a mobile browser; the generated
+rules use the desktop Googlebot user-agent.
+
+## Matching behaviour
+
+`SiteRuleRepository` loads the asset once and `SiteRuleIndex` matches the
+request host against the most specific rule domain (`example.com` matches
+`example.com` and `*.example.com`, not `notexample.com`). If a rule has a
+`urlPattern`, it is applied only when the pattern matches the article URL.
+`RssHelper.parseFullContent` applies the matched rule to its `Request.Builder`;
+`UserAgentInterceptor` preserves that explicit `User-Agent` and only falls back
+to the ReadYou default when no request-specific agent is set.
+
+## Updating the rules
+
+The BPC project releases fixes weekly. To refresh the snapshot:
+
+```sh
+git clone --depth 1 https://gitflic.ru/project/magnolia1234/bpc_uploads.git /tmp/bpc_uploads
+unzip -o /tmp/bpc_uploads/bypass-paywalls-chrome-clean-master.zip -d /tmp/bpc_ext
+node tools/generate_site_rules.mjs /tmp/bpc_ext/bypass-paywalls-chrome-clean-master \
+  --archive-commit "$(git -C /tmp/bpc_uploads rev-parse HEAD)"
+```
+
+The script reads the version from the extension's `manifest.json`, rewrites
+`app/src/main/assets/site_rules.json`, and stamps the archive commit and the
+generation date. Then run the unit tests:
+
+```sh
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
+  ./gradlew :app:testGithubDebugUnitTest
+```
+
+Update the table above if the version changes. A scheduled GitHub Action that
+opens a rules-update PR is planned but not wired up yet; until then the update
+is manual and tracked by the version/commit in `site_rules.json`.
+
+## Attribution
+
+Rules are derived from Bypass Paywalls Clean by magnolia1234, licensed under
+the MIT License (see `docs/third-party/Bypass-Paywalls-Clean-LICENSE.txt`).
+This integration is intended for a personal fork; do not publish a store
+release bundling these rules without checking the legal implications.

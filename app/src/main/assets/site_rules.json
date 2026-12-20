@@ -1,0 +1,319 @@
+{
+  "source": {
+    "name": "Bypass Paywalls Clean",
+    "version": "4.5.1.7",
+    "license": "MIT",
+    "repository": "https://gitflic.ru/project/magnolia1234/bypass-paywalls-chrome-clean",
+    "archiveRepository": "https://gitflic.ru/project/magnolia1234/bpc_uploads",
+    "archiveCommit": "6ab4002106b4deafd0da851218021e91fd288695",
+    "generatedAt": "2026-12-20"
+  },
+  "rules": {
+    "ajc.com": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "ara.cat": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "arabalears.cat": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "berliner-zeitung.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "bt.no": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "businessinsider.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "caravanmagazine.in": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "chunichi.co.jp": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "citywire.com": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "dagensmedicin.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "dagsavisen.no": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "dallasnews.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "df.cl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "economictimes.com": {
+      "urlPattern": "\\.economictimes\\.com\\/.+\\.cms",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "economictimes.indiatimes.com": {
+      "urlPattern": "\\/economictimes\\.indiatimes\\.com\\/.+\\.cms",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "elmercurio.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "epoch.org.il": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "falter.at": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "freiepresse.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ft.com": {
+      "referer": "https://www.google.com/"
+    },
+    "groene.nl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "haaretz.co.il": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "haaretz.com": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "handelsblatt.com": {
+      "urlPattern": "\\.handelsblatt\\.com\\/.+\\.html",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "harpers.org": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ilmanifesto.it": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "infolibre.es": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "investorschronicle.co.uk": {
+      "referer": "https://www.google.com/"
+    },
+    "italian.tech": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "jazzwise.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ladiaria.com.uy": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lagaceta.com.ar": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "law.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "leparisien.fr": {
+      "urlPattern": "\\/www\\.leparisien\\.fr\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lescienze.it": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lopinion.fr": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "marketwatch.com": {
+      "referer": "https://www.drudgereport.com/"
+    },
+    "monocle.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "nationalgeographic.com": {
+      "xForwardedForMode": "eu"
+    },
+    "nbcnews.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "noz.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "nyteknik.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "nytimes.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Google-InspectionTool/1.0)"
+    },
+    "ostdeutscheallgemeine.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "polityka.pl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "rheinpfalz.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "sfstandard.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "shz.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "stylist.co.uk": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "thebookseller.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "thedailybeast.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "themarker.com": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "tokyo-np.co.jp": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "uol.com.br": {
+      "urlPattern": "\\.folha\\.uol\\.com\\.br\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "vibilagare.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "washingtonpost.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "weltkunst.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "wiwo.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "wonderzine.com": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "worldview.ranenetwork.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "wsj.com": {
+      "referer": "https://www.drudgereport.com/"
+    },
+    "wyborcza.biz": {
+      "xForwardedForMode": "private_lan"
+    },
+    "wyborcza.pl": {
+      "xForwardedForMode": "private_lan"
+    },
+    "wysokieobcasy.pl": {
+      "xForwardedForMode": "private_lan"
+    }
+  }
+}
