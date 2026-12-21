@@ -6,13 +6,22 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.ai.AiDigestCategory
+import me.ash.reader.domain.ai.AiDigestContentValidator
 import me.ash.reader.domain.ai.AiDigestFormatter
+import me.ash.reader.domain.ai.AiDigestSourceName
+import me.ash.reader.domain.ai.AiDigestTakeaway
 import me.ash.reader.domain.ai.DigestArticleEntry
 import me.ash.reader.domain.model.article.Article
 import me.ash.reader.domain.model.article.ArticleWithFeed
@@ -23,7 +32,7 @@ import me.ash.reader.infrastructure.di.IODispatcher
 import me.ash.reader.infrastructure.rss.ReaderCacheHelper
 import me.ash.reader.ui.ext.getDefaultGroupId
 import me.ash.reader.ui.ext.spacerDollar
-import org.jsoup.Jsoup
+import timber.log.Timber
 
 sealed interface AiDigestGeneration {
     data class Created(val article: Article, val storyCount: Int) : AiDigestGeneration
@@ -54,6 +63,11 @@ constructor(
         }
     }
 
+    private data class PreparedArticle(
+        val articleWithFeed: ArticleWithFeed,
+        val content: String,
+    )
+
     private suspend fun generateInternal(accountId: Int): AiDigestGeneration {
         val settings = aiSettingsRepository.settings.value
         if (!settings.isConfigured()) {
@@ -75,6 +89,17 @@ constructor(
             return AiDigestGeneration.NoArticles("No new articles since the last digest")
         }
 
+        val prepared = fetchValidatedContent(candidates)
+        if (prepared.isEmpty()) {
+            return AiDigestGeneration.NoArticles("Couldn't fetch readable content for the new articles")
+        }
+        val validIds = prepared.map { it.articleWithFeed.article.id }.toSet()
+        val unsupported = candidates.filterNot { it.article.id in validIds }
+        if (unsupported.isNotEmpty()) {
+            Timber.tag("AiDigest")
+                .d("Skipping %d articles without usable full content", unsupported.size)
+        }
+
         val groups = groupDao.queryAll(accountId)
         val defaultGroupId = accountId.getDefaultGroupId()
         val groupNames =
@@ -83,10 +108,10 @@ constructor(
             }
         val groupOrder = groups.mapIndexed { index, group -> group.id to index }.toMap()
 
-        val payload = buildPayload(candidates, groupNames)
+        val payload = buildPayload(prepared, groupNames)
         val systemPrompt = buildSystemPrompt(settings.customPrompt)
         val responseText =
-            aiClient.complete(systemPrompt, "Articles:\n$payload").getOrThrow()
+            aiClient.complete(systemPrompt, "Articles to summarize:\n$payload").getOrThrow()
         val parsed = AiDigestFormatter.parseResponse(responseText)
         if (parsed == null) {
             throw IOException("AI response was not valid JSON")
@@ -94,24 +119,25 @@ constructor(
         val itemsById = parsed.items.filter { it.id.isNotBlank() }.associateBy { it.id }
 
         val entries =
-            candidates.map { articleWithFeed ->
+            prepared.map { preparedArticle ->
+                val articleWithFeed = preparedArticle.articleWithFeed
+                val source =
+                    AiDigestSourceName.resolve(
+                        articleWithFeed.article.title,
+                        articleWithFeed.feed.name,
+                        articleWithFeed.article.link,
+                    )
                 val item = itemsById[articleWithFeed.article.id]
                 val summary =
                     item?.summary?.trim().orEmpty().ifBlank {
-                        articleWithFeed.article.shortDescription.trim()
+                        articleWithFeed.article.shortDescription.trim().take(200)
                     }
-                val points =
-                    item?.points
-                        ?.map { it.trim() }
-                        ?.filter { it.isNotBlank() }
-                        ?.take(MAX_POINTS)
-                        .orEmpty()
                 DigestArticleEntry(
                     article = articleWithFeed.article,
-                    feedName = articleWithFeed.feed.name,
+                    title = source.title,
+                    sourceName = source.sourceName,
                     groupId = articleWithFeed.feed.groupId,
                     summary = summary,
-                    points = points,
                 )
             }
 
@@ -128,17 +154,47 @@ constructor(
                     groupOrder[category.entries.first().groupId] ?: Int.MAX_VALUE
                 }
 
+        val sourceNameByArticleId =
+            entries.associate { it.article.id to it.sourceName }
+        val takeaways =
+            parsed.takeaways
+                .mapNotNull { takeaway ->
+                    val id = takeaway.articleId.trim()
+                    val text = takeaway.text.trim()
+                    val sourceName = sourceNameByArticleId[id] ?: return@mapNotNull null
+                    if (text.isBlank()) null else AiDigestTakeaway(id, text, sourceName)
+                }
+                .distinctBy { it.articleId }
+                .take(MAX_TAKEAWAYS)
+
         val provider = settings.provider
         val model = settings.model(provider)
         val title =
             parsed.title?.trim()?.takeIf { it.isNotBlank() }?.take(MAX_TITLE_CHARS)
                 ?: AiDigestFormatter.fallbackTitle(now)
+        val overview = parsed.overview?.trim()?.takeIf { it.isNotBlank() }
+        val unsupportedEntries =
+            unsupported.map { articleWithFeed ->
+                val source =
+                    AiDigestSourceName.resolve(
+                        articleWithFeed.article.title,
+                        articleWithFeed.feed.name,
+                        articleWithFeed.article.link,
+                    )
+                DigestArticleEntry(
+                    article = articleWithFeed.article,
+                    title = source.title,
+                    sourceName = source.sourceName,
+                    groupId = articleWithFeed.feed.groupId,
+                    summary = "",
+                )
+            }
         val html =
             AiDigestFormatter.buildHtml(
+                overview = overview,
+                takeaways = takeaways,
                 categories = categories,
-                providerName = provider.displayName,
-                model = model,
-                storyCount = entries.size,
+                unsupported = unsupportedEntries,
             )
         val digestArticle =
             Article(
@@ -150,7 +206,6 @@ constructor(
                 shortDescription =
                     AiDigestFormatter.shortDescription(
                         storyCount = entries.size,
-                        categoryCount = categories.size,
                         providerName = provider.displayName,
                     ),
                 img = null,
@@ -167,15 +222,49 @@ constructor(
         return AiDigestGeneration.Created(digestArticle, entries.size)
     }
 
-    private suspend fun buildPayload(
+    private suspend fun fetchValidatedContent(
         candidates: List<ArticleWithFeed>,
+    ): List<PreparedArticle> =
+        coroutineScope {
+            val semaphore = Semaphore(FETCH_CONCURRENCY)
+            candidates
+                .map { articleWithFeed ->
+                    async {
+                        semaphore.withPermit {
+                            val fetched =
+                                withTimeoutOrNull(FETCH_TIMEOUT_MS) {
+                                    readerCacheHelper.readOrFetchFullContent(articleWithFeed.article)
+                                }?.getOrNull()
+                            val usable =
+                                fetched != null &&
+                                    AiDigestContentValidator.isUsable(
+                                        fetched,
+                                        articleWithFeed.article.shortDescription,
+                                    )
+                            if (usable) {
+                                PreparedArticle(articleWithFeed, fetched!!)
+                            } else {
+                                if (fetched != null) {
+                                    readerCacheHelper.deleteCacheFor(articleWithFeed.article.id)
+                                }
+                                null
+                            }
+                        }
+                    }
+                }
+                .awaitAll()
+                .filterNotNull()
+        }
+
+    private fun buildPayload(
+        prepared: List<PreparedArticle>,
         groupNames: Map<String, String>,
     ): String {
         val array =
             buildJsonArray {
-                candidates.forEach { articleWithFeed ->
-                    val article = articleWithFeed.article
-                    val feed = articleWithFeed.feed
+                prepared.forEach { preparedArticle ->
+                    val article = preparedArticle.articleWithFeed.article
+                    val feed = preparedArticle.articleWithFeed.feed
                     add(
                         buildJsonObject {
                             put("id", article.id)
@@ -185,22 +274,16 @@ constructor(
                                 "category",
                                 groupNames[feed.groupId]?.takeIf { it.isNotBlank() } ?: "General",
                             )
-                            put("content", articleText(article))
+                            put(
+                                "content",
+                                AiDigestContentValidator.plainText(preparedArticle.content)
+                                    .take(MAX_ARTICLE_CHARS),
+                            )
                         }
                     )
                 }
             }
         return array.toString()
-    }
-
-    private suspend fun articleText(article: Article): String {
-        val cached = readerCacheHelper.readFullContent(article.id).getOrNull()
-        val text =
-            Jsoup.parse(cached ?: article.rawDescription)
-                .text()
-                .replace(Regex("\\s+"), " ")
-                .trim()
-        return text.ifBlank { article.shortDescription }.take(MAX_ARTICLE_CHARS)
     }
 
     private fun buildSystemPrompt(customPrompt: String): String {
@@ -210,22 +293,26 @@ constructor(
     }
 
     private companion object {
-        const val MAX_ARTICLES = 25
-        const val MAX_ARTICLE_CHARS = 1200
-        const val MAX_POINTS = 5
+        const val MAX_ARTICLES = 20
+        const val MAX_ARTICLE_CHARS = 2000
+        const val MAX_TAKEAWAYS = 5
         const val MAX_TITLE_CHARS = 100
+        const val FETCH_CONCURRENCY = 3
+        const val FETCH_TIMEOUT_MS = 35_000L
         const val DEFAULT_WINDOW_MS = 24 * 60 * 60 * 1000L
 
         const val SYSTEM_PROMPT =
             """You are the summarization engine for a personal RSS reader's daily digest.
-Read the JSON array of news articles and respond with ONLY a JSON object (no markdown, no code fences) with this exact shape:
-{"title":"...","items":[{"id":"...","summary":"...","points":["...","...","..."]}]}
+You receive a JSON array of news articles that have already been fetched and validated.
+Respond with ONLY a JSON object (no markdown, no code fences) in this exact shape:
+{"title":"...","overview":"...","takeaways":[{"articleId":"...","text":"..."}],"items":[{"id":"...","summary":"..."}]}
 Rules:
-- "title" is a concise editorial headline for the whole digest, max 70 characters, specific to today's stories, no trailing period.
-- Include exactly one item per input article, reusing the input "id" string unchanged.
-- "summary": neutral 1-2 sentence summary of the article, max 45 words.
-- "points": 3 short bullet points (each max 16 words) with the key facts from the article.
-- Do not invent facts; only use the provided article content.
+- "title": a concise editorial headline for the whole digest (max 70 characters, no trailing period), specific to today's stories.
+- "overview": a descriptive opening paragraph of 2-3 sentences synthesizing the day's main themes across categories (max 55 words).
+- "takeaways": 3-5 of the single most important stories across all categories. Each object has "articleId" copied unchanged from an input article id, and "text": one crisp sentence (max 25 words) explaining the news and why it matters. Do not repeat the article title verbatim and do not put the source/publication name inside "text" (it is added automatically).
+- "items": exactly one object for every input article id, copying the id unchanged. "summary": a clear 1-3 sentence summary (about 25-55 words, shorter for brief news) with the concrete details from the article. Write it so it reads naturally right after "Title: ". Start with the key development, do NOT begin with the publication/feed name or "X reports", do NOT restate the title, and do not put the source name inside the summary (it is added automatically).
+- Do not repeat the same fact in two takeaways, or in an item summary and a takeaway about the same article; takeaways should add significance or context.
+- Never invent facts; only use the provided article content.
 - Use the language of the article content."""
     }
 }

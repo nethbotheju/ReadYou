@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.ash.reader.R
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.model.group.Group
 import me.ash.reader.domain.service.AccountService
 import me.ash.reader.domain.service.OpmlService
@@ -50,7 +51,9 @@ constructor(
     init {
         viewModelScope.launch {
             accountService.currentAccountFlow.collectLatest {
-                rssService.get().pullGroups().collect { groupsFlow.value = it }
+                rssService.get().pullGroups().collect { groups ->
+                    groupsFlow.value = groups.filterNot { AiDigest.isAiDigestGroup(it) }
+                }
             }
         }
         viewModelScope.launch {

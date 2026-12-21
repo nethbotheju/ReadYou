@@ -95,7 +95,7 @@ class RssHelperFullContentTest {
                 )
             val fetcher = FakeRenderedPageFetcher(renderedArticleHtml)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             val content = helper.parseFullContent(url, "Headline")
 
             val request = server.takeRequest()
@@ -117,7 +117,7 @@ class RssHelperFullContentTest {
             val repository = mock<SiteRuleRepository> { on { ruleFor(url) } doReturn null }
             val fetcher = FakeRenderedPageFetcher(null)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             helper.parseFullContent(url, "Headline")
 
             val request = server.takeRequest()
@@ -136,7 +136,7 @@ class RssHelperFullContentTest {
             val repository = mock<SiteRuleRepository> { on { ruleFor(url) } doReturn rule }
             val fetcher = FakeRenderedPageFetcher(renderedArticleHtml)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             val content = helper.parseFullContent(url, "Headline")
 
             assertTrue(content.contains("Rendered paragraph one"))
@@ -155,7 +155,7 @@ class RssHelperFullContentTest {
             whenever(repository.ruleFor(url)) doReturn SiteFetchRule(userAgent = "Googlebot")
             val fetcher = FakeRenderedPageFetcher(renderedArticleHtml)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             val content = helper.parseFullContent(url, "Headline")
 
             assertTrue(content.contains("Rendered paragraph one"))
@@ -171,7 +171,7 @@ class RssHelperFullContentTest {
             val repository = mock<SiteRuleRepository> { on { ruleFor(url) } doReturn null }
             val fetcher = FakeRenderedPageFetcher(null)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             try {
                 helper.parseFullContent(url, "Headline")
                 fail("Expected IOException")
@@ -191,7 +191,7 @@ class RssHelperFullContentTest {
             val repository = mock<SiteRuleRepository> { on { ruleFor(url) } doReturn null }
             val fetcher = FakeRenderedPageFetcher(null)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             val content = helper.parseFullContent(url, "Headline")
 
             assertNull(fetcher.lastUrl)
@@ -208,7 +208,7 @@ class RssHelperFullContentTest {
             val repository = mock<SiteRuleRepository> { on { ruleFor(url) } doReturn null }
             val fetcher = FakeRenderedPageFetcher(renderedArticleHtml)
 
-            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher)
+            val helper = RssHelper(mock<Context>(), Dispatchers.IO, client(), repository, fetcher, mock<GoogleNewsLinkResolver>())
             try {
                 helper.parseFullContent(url, "Headline", allowRenderedFallback = false)
                 fail("Expected IOException")

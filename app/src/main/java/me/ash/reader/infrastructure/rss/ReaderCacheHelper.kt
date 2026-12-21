@@ -21,16 +21,14 @@ constructor(
     private val rssHelper: RssHelper,
     private val accountService: AccountService,
 ) {
-    private val cacheDir = context.cacheDir.resolve("readability_v2")
-    private val md = MessageDigest.getInstance("SHA-256")
+    private val cacheDir = context.cacheDir.resolve("readability_v3")
 
     private val currentCacheDir: File
         get() = cacheDir.resolve(accountService.getCurrentAccountId().toString())
 
     @OptIn(ExperimentalStdlibApi::class)
     private fun getFileNameFor(articleId: String): String {
-        val bytes = articleId.toByteArray()
-        val digest = md.digest(bytes)
+        val digest = MessageDigest.getInstance("SHA-256").digest(articleId.toByteArray())
         return digest.toHexString() + ".html"
     }
 

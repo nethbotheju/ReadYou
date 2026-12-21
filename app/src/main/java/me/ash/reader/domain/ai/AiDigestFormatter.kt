@@ -6,28 +6,40 @@ import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import me.ash.reader.domain.model.article.Article
-import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+
+@Serializable
+data class AiDigestTakeawayResponse(
+    val articleId: String = "",
+    val text: String = "",
+)
 
 @Serializable
 data class AiDigestItemResponse(
     val id: String = "",
     val summary: String = "",
-    val points: List<String> = emptyList(),
 )
 
 @Serializable
 data class AiDigestResponse(
     val title: String? = null,
+    val overview: String? = null,
+    val takeaways: List<AiDigestTakeawayResponse> = emptyList(),
     val items: List<AiDigestItemResponse> = emptyList(),
 )
 
 data class DigestArticleEntry(
     val article: Article,
-    val feedName: String,
+    val title: String,
+    val sourceName: String,
     val groupId: String,
     val summary: String,
-    val points: List<String>,
+)
+
+data class AiDigestTakeaway(
+    val articleId: String,
+    val text: String,
+    val sourceName: String,
 )
 
 data class AiDigestCategory(
@@ -52,29 +64,55 @@ object AiDigestFormatter {
     }
 
     fun buildHtml(
+        overview: String?,
+        takeaways: List<AiDigestTakeaway>,
         categories: List<AiDigestCategory>,
-        providerName: String,
-        model: String,
-        storyCount: Int,
+        unsupported: List<DigestArticleEntry>,
     ): String {
         val body = Element("body")
-        body.appendElement("p").appendElement("em")
-            .text("Summarized with $providerName ($model) · $storyCount stories")
+        if (!overview.isNullOrBlank()) {
+            body.appendElement("p").text(overview)
+        }
+        if (takeaways.isNotEmpty()) {
+            body.appendElement("h2").text("Key takeaways")
+            val list = body.appendElement("ul")
+            takeaways.forEach { takeaway ->
+                val item = list.appendElement("li")
+                item.appendText(takeaway.text.trim().trimEnd('.') + " (")
+                item.appendElement("a")
+                    .attr("href", AiDigest.articleLink(takeaway.articleId))
+                    .text(takeaway.sourceName)
+                item.appendText(").")
+            }
+        }
         categories.forEach { category ->
             body.appendElement("h2").text(category.name)
+            val list = body.appendElement("ul")
             category.entries.forEach { entry ->
-                val title = body.appendElement("h3")
-                title
-                    .appendElement("a")
+                val item = list.appendElement("li")
+                item.appendElement("strong").text(entry.title.trimEnd(':') + ":")
+                val summary = entry.summary.trim().trimEnd('.')
+                if (summary.isNotBlank()) {
+                    item.appendText(" " + summary + " (")
+                } else {
+                    item.appendText(" (")
+                }
+                item.appendElement("a")
                     .attr("href", AiDigest.articleLink(entry.article.id))
-                    .text(entry.article.title)
-                if (entry.points.isNotEmpty()) {
-                    val list = body.appendElement("ul")
-                    entry.points.forEach { point -> list.appendElement("li").text(point) }
-                }
-                if (entry.summary.isNotBlank()) {
-                    body.appendElement("p").text(entry.summary)
-                }
+                    .text(entry.sourceName)
+                item.appendText(").")
+            }
+        }
+        if (unsupported.isNotEmpty()) {
+            body.appendElement("h2").text("Also new")
+            val list = body.appendElement("ul")
+            unsupported.forEach { entry ->
+                val item = list.appendElement("li")
+                item.appendText(entry.title + " (")
+                item.appendElement("a")
+                    .attr("href", AiDigest.articleLink(entry.article.id))
+                    .text(entry.sourceName)
+                item.appendText(").")
             }
         }
         return body.html()
@@ -83,8 +121,8 @@ object AiDigestFormatter {
     fun fallbackTitle(now: Date): String =
         "Daily Digest · " + SimpleDateFormat("MMM d", Locale.getDefault()).format(now)
 
-    fun shortDescription(storyCount: Int, categoryCount: Int, providerName: String): String =
-        "$storyCount stories · $categoryCount groups · $providerName"
+    fun shortDescription(storyCount: Int, providerName: String): String =
+        "$storyCount stories · $providerName"
 
     private fun String.removeCodeFence(): String {
         val trimmed = trim()

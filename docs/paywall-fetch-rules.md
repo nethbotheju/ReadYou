@@ -68,7 +68,7 @@ passes the rendered DOM to Readability.
   scripts (NYT's `meter.js` etc.) from gating the page.
 - The first WebView fetch after upgrading from the previous build clears stale
   WebView cookies once, and the full-content cache directory is now
-  `readability_v2` so cached paywalled snippets are discarded and refetched.
+  `readability_v3` so cached paywalled snippets are discarded and refetched.
 
 The extension's runtime `sites_updated.json` overlay is not applied; this
 snapshot tracks the released extension version only. The extension uses a

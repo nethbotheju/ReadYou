@@ -115,7 +115,8 @@ constructor(
                 blockNetworkImage = true
                 cacheMode = WebSettings.LOAD_DEFAULT
                 mediaPlaybackRequiresUserGesture = true
-                rule?.userAgent?.let { userAgentString = it }
+                val defaultUserAgent = userAgentString
+                userAgentString = rule?.userAgent ?: defaultUserAgent.toBrowserUserAgent()
             }
             CookieManager.getInstance().apply {
                 setAcceptCookie(true)
@@ -216,6 +217,11 @@ constructor(
             }
         }
 
+    private fun String.toBrowserUserAgent(): String =
+        replace(Regex(";\\s*wv\\)"), ")")
+            .replace(Regex("\\s+Version/[\\d.]+"), "")
+            .trim()
+
     private fun decodeJsString(raw: String?): String? {
         if (raw == null || raw == "null") return null
         return runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull()
@@ -236,7 +242,7 @@ constructor(
                 text = text.replace(/\s+/g, ' ').trim();
                 var html = document.documentElement ? document.documentElement.innerHTML : '';
                 var challenge = text.length < 120
-                    || /please enable js and disable any ad blocker|captcha-delivery|verify you are human|enable javascript and cookies|just a moment|checking your browser|unusual traffic|are you a robot/i.test(text)
+                    || /please enable js and disable any ad blocker|captcha-delivery|verify you are human|enable javascript and cookies|just a moment|checking your browser|unusual traffic|are you a robot|attention required|you have been blocked|checking if the site connection is secure|access denied|403 forbidden/i.test(text)
                     || /captcha-delivery\.com|geo\.captcha-delivery/i.test(html);
                 return JSON.stringify({ len: text.length, challenge: challenge });
             })();

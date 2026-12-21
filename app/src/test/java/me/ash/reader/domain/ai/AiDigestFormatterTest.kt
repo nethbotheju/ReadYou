@@ -26,23 +26,31 @@ class AiDigestFormatterTest {
         )
 
     @Test
-    fun `parses plain json response`() {
+    fun `parses option a digest response`() {
         val raw =
             """
             {
-              "title": "Chips, climate math, and a longevity reality check",
+              "title": "Today's briefing: chips and climate math",
+              "overview": "Chip demand and climate math dominate the day.",
+              "takeaways": [
+                { "articleId": "a1", "text": "Chip demand is reshaping power grids." }
+              ],
               "items": [
-                { "id": "a1", "summary": "First summary.", "points": ["p1", "p2", "p3"] }
+                { "id": "a1", "summary": "Data centers are turning to gas engines." }
               ]
             }
             """
                 .trimIndent()
         val parsed = AiDigestFormatter.parseResponse(raw)
         assertNotNull(parsed)
-        assertEquals("Chips, climate math, and a longevity reality check", parsed!!.title)
+        assertEquals("Today's briefing: chips and climate math", parsed!!.title)
+        assertEquals("Chip demand and climate math dominate the day.", parsed.overview)
+        assertEquals(1, parsed.takeaways.size)
+        assertEquals("a1", parsed.takeaways.first().articleId)
+        assertEquals("Chip demand is reshaping power grids.", parsed.takeaways.first().text)
         assertEquals(1, parsed.items.size)
         assertEquals("a1", parsed.items.first().id)
-        assertEquals(listOf("p1", "p2", "p3"), parsed.items.first().points)
+        assertEquals("Data centers are turning to gas engines.", parsed.items.first().summary)
     }
 
     @Test
@@ -50,12 +58,13 @@ class AiDigestFormatterTest {
         val raw =
             """
             ```json
-            {"title": "Fenced title", "items": [{"id": "a1", "summary": "s", "points": []}]}
+            {"title": "Fenced title", "overview": "O", "takeaways": [], "items": [{"id": "a1", "summary": "s"}]}
             ```
             """
                 .trimIndent()
         val parsed = AiDigestFormatter.parseResponse(raw)
         assertEquals("Fenced title", parsed?.title)
+        assertEquals("s", parsed?.items?.first()?.summary)
     }
 
     @Test
@@ -74,9 +83,10 @@ class AiDigestFormatterTest {
     }
 
     @Test
-    fun `builds html with categories points summaries and links`() {
+    fun `builds bullet style html with overview takeaways categories and also new`() {
         val a1 = article("a1", "AI chips are getting cheaper")
         val a2 = article("a2", "A popular title with <b>markup</b>")
+        val a3 = article("a3", "Could not fetch this one")
         val categories =
             listOf(
                 AiDigestCategory(
@@ -85,36 +95,65 @@ class AiDigestFormatterTest {
                         listOf(
                             DigestArticleEntry(
                                 article = a1,
-                                feedName = "MIT",
+                                title = "AI chips are getting cheaper",
+                                sourceName = "MIT Technology Review",
                                 groupId = "tech",
-                                summary = "Summary one.",
-                                points = listOf("Point one", "Point two"),
-                            )
-                        ),
-                ),
-                AiDigestCategory(
-                    name = "News",
-                    entries =
-                        listOf(
+                                summary = "A concrete detail from the article.",
+                            ),
                             DigestArticleEntry(
                                 article = a2,
-                                feedName = "BBC",
+                                title = "A popular title with <b>markup</b>",
+                                sourceName = "The Verge",
                                 groupId = "news",
-                                summary = "Summary two.",
-                                points = emptyList(),
-                            )
+                                summary = "Another concrete detail",
+                            ),
                         ),
-                ),
+                )
             )
-        val html = AiDigestFormatter.buildHtml(categories, "Google Gemini", "gemini-test", 2)
-        assertTrue(html.contains("<h2>Tech</h2>"))
-        assertTrue(html.contains("<h2>News</h2>"))
+        val html =
+            AiDigestFormatter.buildHtml(
+                overview = "The day's main themes.",
+                takeaways =
+                    listOf(
+                        AiDigestTakeaway(
+                            articleId = "a1",
+                            text = "Chips are getting cheaper and that matters",
+                            sourceName = "MIT Technology Review",
+                        )
+                    ),
+                categories = categories,
+                unsupported =
+                    listOf(
+                        DigestArticleEntry(
+                            article = a3,
+                            title = "Could not fetch this one",
+                            sourceName = "BBC News",
+                            groupId = "news",
+                            summary = "",
+                        )
+                    ),
+            )
+        assertFalse(html.contains("Summarized with"))
+        assertFalse(html.contains("Google Gemini"))
+        assertTrue(html.contains("The day"))
+        assertTrue(html.contains("main themes."))
+        assertTrue(html.contains("<h2>Key takeaways</h2>"))
+        assertTrue(html.contains("Chips are getting cheaper and that matters ("))
         assertTrue(html.contains(AiDigest.articleLink("a1")))
-        assertTrue(html.contains("Point one"))
-        assertTrue(html.contains("Summary one."))
+        assertTrue(html.contains("MIT Technology Review</a>)."))
+        assertTrue(html.contains("<h2>Tech</h2>"))
+        assertTrue(html.contains("<strong>AI chips are getting cheaper:</strong>"))
+        assertTrue(html.contains("A concrete detail from the article ("))
+        assertTrue(html.contains(AiDigest.articleLink("a2")))
         assertTrue(html.contains("&lt;b&gt;markup&lt;/b&gt;"))
         assertFalse(html.contains("<b>markup</b>"))
-        assertTrue(html.contains("Summarized with Google Gemini (gemini-test) · 2 stories"))
-        assertFalse(html.contains("<ul></ul>"))
+        assertTrue(html.contains("<h2>Also new</h2>"))
+        assertTrue(html.contains("Could not fetch this one ("))
+        assertTrue(html.contains("BBC News</a>)."))
+    }
+
+    @Test
+    fun `short description omits group count`() {
+        assertEquals("18 stories · Google Gemini", AiDigestFormatter.shortDescription(18, "Google Gemini"))
     }
 }

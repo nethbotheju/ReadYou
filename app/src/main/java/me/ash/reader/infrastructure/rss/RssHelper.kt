@@ -54,6 +54,7 @@ constructor(
     private val okHttpClient: OkHttpClient,
     private val siteRuleRepository: SiteRuleRepository,
     private val renderedPageFetcher: RenderedPageFetcher,
+    private val googleNewsLinkResolver: GoogleNewsLinkResolver,
 ) {
 
     private val feedClient by lazy {
@@ -133,8 +134,9 @@ constructor(
         allowRenderedFallback: Boolean = true,
     ): String {
         return withContext(ioDispatcher) {
-            val rule = siteRuleRepository.ruleFor(link)
-            val httpResult = runCatching { fetchFullContentViaHttp(link, title, rule) }
+            val resolvedLink = googleNewsLinkResolver.resolve(link) ?: link
+            val rule = siteRuleRepository.ruleFor(resolvedLink)
+            val httpResult = runCatching { fetchFullContentViaHttp(resolvedLink, title, rule) }
             httpResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             val httpContent = httpResult.getOrNull()
             if (httpContent != null &&
@@ -150,17 +152,17 @@ constructor(
             Timber.tag("FullContent")
                 .d(
                     "HTTP extraction for %s yielded %d chars, trying WebView fallback",
-                    link,
+                    resolvedLink,
                     httpContent?.let(::fullContentTextLength) ?: 0,
                 )
-            val renderedResult = runCatching { renderedPageFetcher.fetchHtml(link, rule) }
+            val renderedResult = runCatching { renderedPageFetcher.fetchHtml(resolvedLink, rule) }
             renderedResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
             val renderedContent =
-                renderedResult.getOrNull()?.let { extractArticleContent(it, link, title) }
+                renderedResult.getOrNull()?.let { extractArticleContent(it, resolvedLink, title) }
             Timber.tag("FullContent")
                 .d(
                     "WebView fallback for %s yielded %d chars",
-                    link,
+                    resolvedLink,
                     renderedContent?.let(::fullContentTextLength) ?: 0,
                 )
 
