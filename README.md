@@ -7,23 +7,17 @@
 <br>
 
 <div align="center">
-    <img alt="GitHub" src="https://img.shields.io/github/license/ReadYouApp/ReadYou?color=c3e7ff&style=flat-square">
-    <a target="_blank" href="https://github.com/ReadYouApp/ReadYou/releases">
-        <img alt="Version" src="https://img.shields.io/github/v/release/ReadYouApp/ReadYou?color=c3e7ff&label=version&style=flat-square">
+    <img alt="GitHub" src="https://img.shields.io/github/license/nethbotheju/ReadYou?color=c3e7ff&style=flat-square">
+    <a target="_blank" href="https://github.com/nethbotheju/ReadYou/releases">
+        <img alt="Version" src="https://img.shields.io/github/v/release/nethbotheju/ReadYou?color=c3e7ff&label=version&style=flat-square">
     </a>
-    <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/ReadYouApp/ReadYou?color=c3e7ff&style=flat-square">
-    <br>
-    <a target="_blank" href="https://t.me/ReadYouApp">
-        <img alt="Telegram" src="https://img.shields.io/badge/Telegram-ReadYouApp-c3e7ff?logo=telegram&style=flat-square">
-    </a>
-    <a target="_blank" href="https://www.figma.com/file/ViBW8GbUgkTMmK6a80h8X1/Read-You?node-id=7028%3A23673">
-        <img alt="Figma" src="https://img.shields.io/badge/Figma-ReadYou-c3e7ff?logo=figma&style=flat-square">
-    </a>
+    <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/nethbotheju/ReadYou?color=c3e7ff&style=flat-square">
 </div>
 
 <div align="center">
     <h1>Read You</h1>
     <p>An Android RSS reader presented in <a target="_blank" href="https://m3.material.io/">Material You</a> style.</p>
+    <p><strong>Personal fork by <a target="_blank" href="https://github.com/nethbotheju">nethbotheju</a>, based on <a target="_blank" href="https://github.com/ReadYouApp/ReadYou">Read You</a> by Ashinch and contributors (GPLv3). Not affiliated with or endorsed by the upstream project.</strong></p>
     <p>English&nbsp;&nbsp;|&nbsp;&nbsp;
     <a target="_blank" href="https://github.com/ReadYouApp/ReadYou/blob/main/README-de.md">Deutsch</a>&nbsp;&nbsp;|&nbsp;&nbsp;
     <a target="_blank" href="https://github.com/ReadYouApp/ReadYou/blob/main/README-zh-CN.md">简体中文</a>&nbsp;&nbsp;|&nbsp;&nbsp;
@@ -56,6 +50,16 @@ The following are the progress made so far and the goals to be worked on in the 
 - [ ] Android widget
 - [ ] ...
 
+### Fork additions
+
+This fork builds on upstream Read You with:
+
+- Site fetch rules for full-content requests that need specific headers or handling
+- Hidden WebView fallback to render full articles when plain HTTP retrieval fails, with ad and boilerplate cleanup
+- Daily AI digest powered by Gemini or OpenCode Go, using your own API key stored encrypted on-device
+- Digest summaries grouped by your feed groups, with article links that jump back into the reader
+- Two release channels — stable **Read You** and **Read You Nightly** — with in-app update checks and APK installation
+
 ## Integration
 
 **Read You** integrates with some of third-party service APIs to support you in using your existing cloud accounts as data sources.
@@ -72,31 +76,28 @@ The following are the progress made so far and the goals to be worked on in the 
 
 ## Download
 
-[<img src="https://s1.ax1x.com/2023/01/12/pSu1a36.png" alt="Get it on GitHub" height="80">](https://github.com/ReadYouApp/ReadYou/releases)
-[<img src="https://s1.ax1x.com/2023/01/12/pSnTZ0f.png"
-     alt="Get it on Telegram Channel"
-     height="80">](https://t.me/ReadYouApp)
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-     alt="Get it on F-Droid"
-     height="80">](https://f-droid.org/packages/me.ash.reader/)
+Releases for this fork are published on the [Releases page](https://github.com/nethbotheju/ReadYou/releases). There are two separate apps:
 
-F-Droid releases can not upgrade to other releases and it is compiled, signed and distributed uniformly by [F-Droid](https://f-droid.org/docs/FAQ_-_General/).
+- **Read You** (`io.github.nethbotheju.readyou`) — stable releases, updated from tagged `v*` releases.
+- **Read You Nightly** (`io.github.nethbotheju.readyou.nightly`) — rolling preview builds from the `nightly` branch, with a dark launcher icon and separate app data.
+
+Both channels can check for and install updates in-app from **Settings → Tips & support**, and they can be installed side by side. Since this fork uses its own application ID, it installs separately from the upstream app; back up or export your feeds and settings before switching.
+
+See [docs/release-pipeline.md](docs/release-pipeline.md) for the release flow, tagging, and local build commands.
+
+Upstream builds are distributed through [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou/releases), [F-Droid](https://f-droid.org/packages/me.ash.reader/), and Google Play, and are maintained by the upstream project.
 
 ## Nightly
 
-We offer Nightly versions for testing purposes. These versions include the latest features and improvements but may not be as stable as our regular releases. Please note that Nightly builds might have bugs and are not recommended for everyday use.
+Nightly builds are published automatically when the `nightly` branch is updated. Each run replaces the rolling pre-release tagged `nightly` with the latest `ReadYou-Nightly.apk`.
 
-You can download the Nightly version from the following link:
+You can download it from the [Nightly release](https://github.com/nethbotheju/ReadYou/releases/tag/nightly) or let **Read You Nightly** update itself in-app. Latest commit builds are also available as workflow artifacts from [Build Commit](https://github.com/nethbotheju/ReadYou/actions/workflows/build_commit.yaml).
 
-<a target="_blank" href="https://github.com/ReadYouApp/ReadYou/actions/workflows/build_commit.yaml">Check Nightly Builds</a>
-
-Choose the latest workflow from the GitHub Actions page and download the artifacts from the workflow's summary page (You may require logging in to GitHub).
-
-**Remember to back up your data before trying the Nightly version in case of any issues.**
+**Remember to back up your data before trying Nightly builds in case of any issues.**
 
 ## Sponsorship
 
-**Read You** is a free open source software that benefits from the open source community and every user can enjoy it's full functionality for free, so if you appreciate my current work, you can buy me a cup of coffee.☕️
+**Read You** is free open source software maintained upstream by Ashinch. If you appreciate the original work, consider supporting the upstream author:
 
 [<img src="https://s1.ax1x.com/2023/01/12/pSnHqpQ.png" alt="donate" height="80">](https://ash7.io/sponsor)
 
@@ -104,20 +105,20 @@ Thanks for all the love and support.❤️
 
 ## Localization
 
-Thank you to each of the **Read You** translators, and if you would like to contribute, please submit a translation via [Weblate](https://hosted.weblate.org/engage/readyou/).
+Thank you to all the **Read You** translators. Translations are maintained by the upstream project; to contribute a translation, visit [Weblate](https://hosted.weblate.org/engage/readyou/).
 
 [<img src="https://hosted.weblate.org/widgets/readyou/-/horizontal-auto.svg" alt="" />](https://hosted.weblate.org/engage/readyou/)
 
 ## Build
 
-> Welcome to open a [pull request](https://github.com/ReadYouApp/ReadYou/pulls). [GitHub Actions](https://github.com/ReadYouApp/ReadYou/actions) automatically packages all flavors of apk files for each commit.
+> Welcome to open a [pull request](https://github.com/nethbotheju/ReadYou/pulls). [GitHub Actions](https://github.com/nethbotheju/ReadYou/actions) builds APK artifacts for each commit and publishes nightly and stable releases.
 
 **Read You** is based on [Jetpack Compose](https://developer.android.com/jetpack/compose) toolkit for building Android's native UI.
 
-1. First you need to get the source code of **Read You**.
+1. First get the source code of this fork:
 
    ```shell
-   git clone https://github.com/ReadYouApp/ReadYou.git
+   git clone https://github.com/nethbotheju/ReadYou.git
    ```
 
 2. Then open it via [Android Studio (latest version)](https://developer.android.com/studio).
@@ -126,7 +127,18 @@ Thank you to each of the **Read You** translators, and if you would like to cont
 
     > In case of lag, please select Release version build.
 
+Local release builds:
+
+```shell
+./gradlew :app:assembleGithubRelease
+./gradlew :app:assembleNightlyRelease -PnightlyBuildNumber=1
+```
+
 ## Credits
+
+### Upstream
+
+- [Read You](https://github.com/ReadYouApp/ReadYou) by Ashinch and contributors — the project this fork is based on (GPLv3).
 
 ### Open Source Projects
 
@@ -159,4 +171,4 @@ Thanks to **Weblate** for providing free hosting of open source projects for **R
 
 ## License
 
-GNU GPL v3.0 © [Read You](https://github.com/ReadYouApp/ReadYou/blob/main/LICENSE)
+GNU GPL v3.0 © [Read You](https://github.com/ReadYouApp/ReadYou) contributors and fork contributors. See [LICENSE](LICENSE).
