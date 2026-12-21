@@ -55,7 +55,7 @@ Personal fork of [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou) (GP
 - `.github/workflows/release_stable.yml` — `v*` tag → normal stable release.
 - `.github/workflows/build_commit.yaml` — every push except `nightly`; uploads build artifact.
 - `.github/workflows/build_pull_request.yaml`, `testing.yml` — PR build/tests.
-- Both release workflows retry the Gradle build once on transient dependency-resolution failure.
+- Both release workflows and `testing.yml` retry the Gradle command once on transient dependency-resolution failure.
 
 ## Conventions
 
