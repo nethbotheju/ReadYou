@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,6 +62,7 @@ fun ArticleListReaderPage(
 ) {
 
     val scope = rememberCoroutineScope()
+    val linkBackStack = remember { mutableStateListOf<String>() }
 
     val backBehavior = BackNavigationBehavior.PopUntilScaffoldValueChange
 
@@ -146,6 +148,7 @@ fun ArticleListReaderPage(
                             onNavigateUp = onBack,
                             isTwoPane = isTwoPane,
                             navigateToArticle = { id, index ->
+                                linkBackStack.clear()
                                 scope.launch {
                                     navigator.navigateTo(
                                         pane = ListDetailPaneScaffoldRole.Detail,
@@ -166,6 +169,7 @@ fun ArticleListReaderPage(
                 val contentKey = navigator.currentDestination?.contentKey
                 LaunchedEffect(contentKey) {
                     if (contentKey == null) {
+                        linkBackStack.clear()
                         delay(100L)
                         viewModel.clearReadingData()
                     } else {
@@ -181,6 +185,7 @@ fun ArticleListReaderPage(
                         viewModel = viewModel,
                         navigationAction = navigationAction,
                         onLoadArticle = { id, index ->
+                            linkBackStack.clear()
                             scope.launch {
                                 navigator.navigateTo(
                                     pane = ListDetailPaneScaffoldRole.Detail,
@@ -191,7 +196,10 @@ fun ArticleListReaderPage(
                         onNavAction = {
                             when (it) {
                                 NavigationAction.Close -> {
-                                    if (navigator.canNavigateBack(backBehavior)) {
+                                    if (linkBackStack.isNotEmpty()) {
+                                        val parentId = linkBackStack.removeLast()
+                                        viewModel.initData(articleId = parentId, listIndex = null)
+                                    } else if (navigator.canNavigateBack(backBehavior)) {
                                         scope
                                             .launch { navigator.navigateBack(backBehavior) }
                                             .invokeOnCompletion { viewModel.clearReadingData() }
@@ -212,9 +220,21 @@ fun ArticleListReaderPage(
                             }
                         },
                         onNavigateToStylePage = onNavigateToStylePage,
+                        onOpenArticle = { articleId ->
+                            val currentId = viewModel.readerStateStateFlow.value.articleId
+                            if (currentId != null && currentId != articleId) {
+                                linkBackStack.add(currentId)
+                            }
+                            viewModel.initData(articleId = articleId, listIndex = null)
+                        },
                     )
                 }
             }
         },
     )
+
+    BackHandler(enabled = linkBackStack.isNotEmpty()) {
+        val parentId = linkBackStack.removeLast()
+        viewModel.initData(articleId = parentId, listIndex = null)
+    }
 }

@@ -17,9 +17,11 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.domain.model.group.GroupWithFeed
 import me.ash.reader.domain.service.AccountService
+import me.ash.reader.domain.service.AiDigestStore
 import me.ash.reader.domain.service.RssService
 import me.ash.reader.infrastructure.di.ApplicationScope
 import me.ash.reader.infrastructure.di.IODispatcher
@@ -36,15 +38,23 @@ class GroupWithFeedsListUseCase @Inject constructor(
     private val filterStateUseCase: FilterStateUseCase,
     private val diffMapHolder: DiffMapHolder,
     private val accountService: AccountService,
+    private val aiDigestStore: AiDigestStore,
 ) {
 
     private var currentJob: Job? = null
+    private val _groupWithFeedsListFlow: MutableStateFlow<List<GroupWithFeed>> =
+        MutableStateFlow(emptyList())
+    val groupWithFeedListFlow: StateFlow<List<GroupWithFeed>> = _groupWithFeedsListFlow
+    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>> = MutableStateFlow(emptyList())
     private val accountFlow = accountService.currentAccountFlow.mapNotNull { it }
 
     init {
         applicationScope.launch {
-            accountFlow.collectLatest {
-                rssService.get(it.type.id).pullFeeds().collect { feeds -> feedsFlow.value = feeds }
+            accountFlow.collectLatest { account ->
+                account.id?.let { aiDigestStore.ensureDigestFeed(it) }
+                rssService.get(account.type.id).pullFeeds().collect { feeds ->
+                    feedsFlow.value = feeds.withAiDigestFirst()
+                }
             }
         }
         applicationScope.launch {
@@ -68,15 +78,12 @@ class GroupWithFeedsListUseCase @Inject constructor(
         }
     }
 
-    private val _groupWithFeedsListFlow: MutableStateFlow<List<GroupWithFeed>> =
-        MutableStateFlow<List<GroupWithFeed>>(emptyList())
-    val groupWithFeedListFlow: StateFlow<List<GroupWithFeed>> = _groupWithFeedsListFlow
-
-    private val feedsFlow: MutableStateFlow<List<GroupWithFeed>> = MutableStateFlow(emptyList())
-
     private val defaultGroupId get() = accountService.getCurrentAccountId().getDefaultGroupId()
 
     private val hideEmptyGroups get() = settingsProvider.settings.hideEmptyGroups.value
+
+    private fun List<GroupWithFeed>.withAiDigestFirst(): List<GroupWithFeed> =
+        sortedWith(compareBy { if (AiDigest.isAiDigestGroup(it.group)) 0 else 1 })
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun pullAllFeeds(hideDuplicates: Boolean): Job {
@@ -93,7 +100,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
                     }
                     it.copy(feeds = feedList.toMutableList())
                 })
-            }.flowOn(ioDispatcher).collect { _groupWithFeedsListFlow.value = it }
+            }.flowOn(ioDispatcher).collect { _groupWithFeedsListFlow.value = it.withAiDigestFirst() }
 
         }
     }
@@ -112,7 +119,8 @@ class GroupWithFeedsListUseCase @Inject constructor(
                         feed.copy(important = feedCount)
                     }
 
-                    val groupItem = if (hideEmptyGroups) {
+                    val isAiGroup = AiDigest.isAiDigestGroup(groupItem.group)
+                    val groupItem = if (hideEmptyGroups && !isAiGroup) {
                         val filteredFeeds = feedList.filterNot { it.important == 0 }
                         if (filteredFeeds.isEmpty()) {
                             continue
@@ -129,7 +137,7 @@ class GroupWithFeedsListUseCase @Inject constructor(
                 }
                 result
             }.flowOn(ioDispatcher).collect {
-                _groupWithFeedsListFlow.value = it
+                _groupWithFeedsListFlow.value = it.withAiDigestFirst()
             }
         }
     }
@@ -156,7 +164,8 @@ class GroupWithFeedsListUseCase @Inject constructor(
                         feed.copy(important = combinedFeedCount.coerceAtLeast(0))
                     }
 
-                    val groupItem = if (hideEmptyGroups) {
+                    val isAiGroup = AiDigest.isAiDigestGroup(groupItem.group)
+                    val groupItem = if (hideEmptyGroups && !isAiGroup) {
                         val filteredFeeds = feedList.filterNot { it.important == 0 }
                         if (filteredFeeds.isEmpty()) {
                             continue
@@ -173,7 +182,9 @@ class GroupWithFeedsListUseCase @Inject constructor(
 
                 }
                 result
-            }.debounce(200L).flowOn(ioDispatcher).collect { _groupWithFeedsListFlow.value = it }
+            }.debounce(200L).flowOn(ioDispatcher).collect {
+                _groupWithFeedsListFlow.value = it.withAiDigestFirst()
+            }
         }
     }
 

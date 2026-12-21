@@ -36,7 +36,7 @@ import me.ash.reader.infrastructure.net.Download
 import me.ash.reader.ui.component.base.RYDialog
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.installLatestApk
-import me.ash.reader.ui.ext.openURL
+import me.ash.reader.ui.ext.isNightly
 
 @Composable
 fun UpdateDialog(
@@ -50,6 +50,7 @@ fun UpdateDialog(
     val newVersionPublishDate = LocalNewVersionPublishDate.current
     val newVersionLog = LocalNewVersionLog.current
     val newVersionSize = LocalNewVersionSize.current
+    val newVersionDownloadUrl = LocalNewVersionDownloadUrl.current
 
     val settings = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -107,39 +108,40 @@ fun UpdateDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    context.openURL("${context.getString(R.string.github_link)}/releases/latest", OpenLinkPreference.AutoPreferCustomTabs)
-                    // Disable automatic updates in F-Droid
-//                    if (downloadState !is Download.Progress) {
-//                        updateViewModel.dispatch(
-//                            UpdateViewAction.DownloadUpdate(
-//                                url = context.newVersionDownloadUrl,
-//                            )
-//                        )
-//                    }
-                }
-            ) {
-                Text(
-                    text = stringResource(R.string.update) + when (downloadState) {
-                        is Download.NotYet -> ""
-                        is Download.Progress -> " ${downloadState.percent}%"
+                    when (downloadState) {
                         is Download.Finished -> {
                             if (context.packageManager.canRequestPackageInstalls()) {
                                 Log.i(
                                     "RLog",
-                                    "Download.Finished: ${downloadState.file.absolutePath}"
+                                    "Download.Finished: ${downloadState.file.absolutePath}",
                                 )
                                 context.installLatestApk()
                             } else {
                                 launcher.launch(Manifest.permission.REQUEST_INSTALL_PACKAGES)
                             }
-                            ""
+                        }
+                        is Download.Progress -> Unit
+                        else -> {
+                            if (newVersionDownloadUrl.isNotBlank()) {
+                                updateViewModel.downloadUpdate(newVersionDownloadUrl)
+                            }
                         }
                     }
+                }
+            ) {
+                Text(
+                    text =
+                        when (downloadState) {
+                            is Download.Progress ->
+                                stringResource(R.string.update) + " ${downloadState.percent}%"
+                            is Download.Finished -> stringResource(R.string.install_apk)
+                            else -> stringResource(R.string.update)
+                        }
                 )
             }
         },
         dismissButton = {
-            if (downloadState !is Download.Progress) {
+            if (!isNightly && downloadState !is Download.Progress) {
                 TextButton(
                     onClick = {
                         SkipVersionNumberPreference.put(context, scope, newVersionNumber.toString())

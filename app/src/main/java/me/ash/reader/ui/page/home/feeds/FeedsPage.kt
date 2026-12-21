@@ -61,6 +61,7 @@ import androidx.work.WorkInfo
 import kotlin.collections.set
 import kotlinx.coroutines.launch
 import me.ash.reader.R
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarPadding
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarStyle
 import me.ash.reader.infrastructure.preference.LocalFeedsFilterBarTonalElevation
@@ -70,6 +71,7 @@ import me.ash.reader.infrastructure.preference.LocalFeedsTopBarTonalElevation
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
 import me.ash.reader.ui.component.FilterBar
+import me.ash.reader.ui.component.FeedRefreshStatus
 import me.ash.reader.ui.component.base.DisplayText
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
@@ -118,6 +120,7 @@ fun FeedsPage(
     val feedsUiState = feedsViewModel.feedsUiState.collectAsStateValue()
     val filterState = feedsViewModel.filterStateFlow.collectAsStateValue()
     val importantSum = feedsUiState.importantSum
+    val syncProgress = feedsViewModel.syncProgressFlow.collectAsStateValue()
     val groupWithFeedList = feedsViewModel.groupWithFeedsListFlow.collectAsStateValue()
     val groupsVisible: SnapshotStateMap<String, Boolean> = feedsUiState.groupsVisible
     val hasGroupVisible by
@@ -195,7 +198,7 @@ fun FeedsPage(
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
                     ),
-                title = {},
+                title = { FeedRefreshStatus(syncProgress) },
                 navigationIcon = {
                     FeedbackIconButton(
                         modifier = Modifier.size(20.dp),
@@ -293,7 +296,11 @@ fun FeedsPage(
                                             .getOrPut(group.id, groupListExpand::value)
                                             .not()
                                 },
-                                onLongClick = { scope.launch { groupDrawerState.show() } },
+                                onLongClick = {
+                                    if (!AiDigest.isAiDigestGroup(group)) {
+                                        scope.launch { groupDrawerState.show() }
+                                    }
+                                },
                             ) {
                                 feedsViewModel.changeFilter(
                                     filterState.copy(group = group, feed = null)
@@ -314,7 +321,11 @@ fun FeedsPage(
                                         )
                                         navigationToFlow()
                                     },
-                                    onLongClick = { scope.launch { feedDrawerState.show() } },
+                                    onLongClick = {
+                                        if (!AiDigest.isAiDigestFeed(feed)) {
+                                            scope.launch { feedDrawerState.show() }
+                                        }
+                                    },
                                 )
                             }
                         }

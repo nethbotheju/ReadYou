@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.domain.model.feed.Feed
 import me.ash.reader.domain.model.group.Group
 import me.ash.reader.domain.repository.FeedDao
@@ -43,7 +44,9 @@ constructor(
         viewModelScope.launch(ioDispatcher) {
             rssService.flow().collectLatest {
                 it.pullGroups().collectLatest { groups ->
-                    _feedOptionUiState.update { it.copy(groups = groups) }
+                    _feedOptionUiState.update {
+                        it.copy(groups = groups.filterNot { group -> AiDigest.isAiDigestGroup(group) })
+                    }
                 }
             }
         }
@@ -215,7 +218,7 @@ constructor(
         _feedOptionUiState.value.feed?.let { feed ->
             viewModelScope.launch(ioDispatcher) {
                 val icon = rssHelper.queryRssIconLink(feed.url) ?: return@launch
-                feedDao.update(feed.copy(icon = icon))
+                feedDao.updateIcon(feed.id, feed.url, icon)
                 fetchFeed(feed.id)
             }
         }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import me.ash.reader.BuildConfig
 import me.ash.reader.domain.data.DiffMapHolder
 import me.ash.reader.domain.service.AccountService
+import me.ash.reader.domain.service.AiDigestScheduler
 import me.ash.reader.domain.service.AppService
 import me.ash.reader.domain.service.LocalRssService
 import me.ash.reader.domain.service.OpmlService
@@ -87,6 +88,8 @@ class AndroidApp : Application(), Configuration.Provider {
 
     @Inject lateinit var diffMapHolder: DiffMapHolder
 
+    @Inject lateinit var aiDigestScheduler: AiDigestScheduler
+
     /**
      * When the application startup.
      * 1. Set the uncaught exception handler
@@ -103,6 +106,7 @@ class AndroidApp : Application(), Configuration.Provider {
         applicationScope.launch {
             accountInit()
             workerInit()
+            aiDigestScheduler.ensureScheduled()
             checkUpdate()
         }
         Coil.setImageLoader(imageLoader)

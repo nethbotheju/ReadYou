@@ -1,0 +1,50 @@
+name: "Release Stable"
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5 # v3.1.0
+
+      - name: Verify tag matches app version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          TAG_VERSION="${TAG_NAME#v}"
+          GRADLE_VERSION=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | head -n 1 | sed -E 's/versionName = "([^"]+)"/\1/')
+          echo "Tag version: $TAG_VERSION / app versionName: $GRADLE_VERSION"
+          if [ "$TAG_VERSION" != "$GRADLE_VERSION" ]; then
+            echo "Tag $TAG_NAME does not match versionName $GRADLE_VERSION in app/build.gradle.kts"
+            exit 1
+          fi
+
+      - name: Build stable APK
+        run: ./gradlew assembleGithubRelease --max-workers=2
+
+      - name: Publish stable release
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="${TAG_NAME#v}"
+          APK=$(find app/build/outputs/apk/github/release -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" "ReadYou-${VERSION}.apk"
+          gh release create "$TAG_NAME" "ReadYou-${VERSION}.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Read You ${VERSION}" \
+            --generate-notes

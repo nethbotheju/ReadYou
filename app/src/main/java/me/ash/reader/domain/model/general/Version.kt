@@ -15,9 +15,9 @@ class Version(numbers: List<String>) {
     private var point: Int = 0
 
     init {
-        major = numbers.getOrNull(0)?.toIntOrNull() ?: 0
-        minor = numbers.getOrNull(1)?.toIntOrNull() ?: 0
-        point = numbers.getOrNull(2)?.toIntOrNull() ?: 0
+        major = numbers.getOrNull(0)?.substringBefore("-")?.toIntOrNull() ?: 0
+        minor = numbers.getOrNull(1)?.substringBefore("-")?.toIntOrNull() ?: 0
+        point = numbers.getOrNull(2)?.substringBefore("-")?.toIntOrNull() ?: 0
     }
 
     constructor() : this(listOf())

@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.ash.reader.R
+import me.ash.reader.domain.ai.AiDigest
 import me.ash.reader.ui.component.base.Base64Image
 import me.ash.reader.ui.component.base.RYAsyncImage
 
@@ -30,6 +31,10 @@ fun FeedIcon(
     size: Dp = 20.dp,
     placeholderIcon: ImageVector? = null,
 ) {
+    if (iconUrl == AiDigest.ICON_SENTINEL) {
+        AiDigestIcon(modifier = modifier, size = size)
+        return
+    }
     if (iconUrl.isNullOrEmpty()) {
         if (placeholderIcon == null) {
             FontIcon(modifier, size, feedName ?: "")

@@ -836,6 +836,25 @@ interface ArticleDao {
     @Query(
         """
         SELECT * FROM article
+        WHERE accountId = :accountId
+        AND isUnread = 1
+        AND feedId != :excludeFeedId
+        AND date >= :since
+        ORDER BY date DESC
+        LIMIT :limit
+        """
+    )
+    suspend fun queryAiDigestCandidates(
+        accountId: Int,
+        excludeFeedId: String,
+        since: Date,
+        limit: Int = 25,
+    ): List<ArticleWithFeed>
+
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM article
         WHERE id = :id
         """
     )

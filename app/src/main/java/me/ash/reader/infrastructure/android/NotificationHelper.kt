@@ -111,4 +111,30 @@ constructor(
     fun notify(feedWithArticle: FeedWithArticle) {
         notify(feedWithArticle.feed, feedWithArticle.articles)
     }
+
+    fun notifyDigest(article: Article, storyCount: Int) {
+        if (!notificationManager.areNotificationsEnabled()) return
+        val contentIntent =
+            PendingIntent.getActivity(
+                context,
+                article.id.hashCode(),
+                Intent(context, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    putExtra(ExtraName.ARTICLE_ID, article.id)
+                },
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        notificationManager.notify(
+            article.id.hashCode(),
+            NotificationCompat.Builder(context, NotificationGroupName.ARTICLE_UPDATE)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(article.title)
+                .setContentText(
+                    context.getString(R.string.ai_digest_notification_text, storyCount)
+                )
+                .setAutoCancel(true)
+                .setContentIntent(contentIntent)
+                .build(),
+        )
+    }
 }

@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -40,6 +41,7 @@ fun RYWebView(
     content: String,
     refererDomain: String? = null,
     onImageClick: ((imgUrl: String, altText: String) -> Unit)? = null,
+    onLinkClick: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val maxWidth = LocalConfiguration.current.screenWidthDp.dp.value
@@ -68,6 +70,7 @@ fun RYWebView(
     val codeBgColor: Int =
         MaterialTheme.colorScheme.surfaceColorAtElevation((tonalElevation.value + 6).dp).toArgb()
     val boldCharacters = LocalReadingBoldCharacters.current
+    val currentOnLinkClick by rememberUpdatedState(onLinkClick)
 
     val webView by
         remember(backgroundColor) {
@@ -80,7 +83,9 @@ fun RYWebView(
                             context = context,
                             refererDomain = refererDomain,
                             onOpenLink = { url ->
-                                context.openURL(url, openLink, openLinkSpecificBrowser)
+                                val handler = currentOnLinkClick
+                                if (handler != null) handler(url)
+                                else context.openURL(url, openLink, openLinkSpecificBrowser)
                             },
                         ),
                     onImageClick = onImageClick,

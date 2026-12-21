@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lightbulb
@@ -31,6 +32,7 @@ import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import me.ash.reader.R
 import me.ash.reader.infrastructure.preference.LocalNewVersionNumber
+import me.ash.reader.infrastructure.preference.LocalNewVersionPublishDate
 import me.ash.reader.infrastructure.preference.LocalSkipVersionNumber
 import me.ash.reader.infrastructure.preference.toDisplayName
 import me.ash.reader.ui.component.base.Banner
@@ -38,6 +40,7 @@ import me.ash.reader.ui.component.base.DisplayText
 import me.ash.reader.ui.component.base.FeedbackIconButton
 import me.ash.reader.ui.component.base.RYScaffold
 import me.ash.reader.ui.ext.getCurrentVersion
+import me.ash.reader.ui.ext.isNightly
 import me.ash.reader.ui.page.settings.tips.UpdateDialog
 import me.ash.reader.ui.page.settings.tips.UpdateViewModel
 import me.ash.reader.ui.theme.palette.onLight
@@ -48,6 +51,7 @@ fun SettingsPage(
     updateViewModel: UpdateViewModel = hiltViewModel(),
     onBack: () -> Unit,
     navigateToAccounts: () -> Unit,
+    navigateToAi: () -> Unit,
     navigateToColorAndStyle: () -> Unit,
     navigateToInteraction: () -> Unit,
     navigateToLanguages: () -> Unit,
@@ -56,6 +60,7 @@ fun SettingsPage(
 ) {
     val context = LocalContext.current
     val newVersion = LocalNewVersionNumber.current
+    val newVersionPublishDate = LocalNewVersionPublishDate.current
     val skipVersion = LocalSkipVersionNumber.current
     val currentVersion by remember { mutableStateOf(context.getCurrentVersion()) }
 
@@ -76,14 +81,22 @@ fun SettingsPage(
                 }
                 item {
                     Box {
-                        if (newVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
+                        val showUpdateBanner =
+                            if (isNightly) newVersionPublishDate.isNotBlank()
+                            else newVersion.whetherNeedUpdate(currentVersion, skipVersion)
+                        if (showUpdateBanner) {
                             Banner(
                                 modifier = Modifier.zIndex(1f),
                                 title = stringResource(R.string.get_new_updates),
-                                desc = stringResource(
-                                    R.string.get_new_updates_desc,
-                                    newVersion.toString(),
-                                ),
+                                desc =
+                                    if (isNightly) {
+                                        stringResource(R.string.get_new_nightly_updates_desc)
+                                    } else {
+                                        stringResource(
+                                            R.string.get_new_updates_desc,
+                                            newVersion.toString(),
+                                        )
+                                    },
                                 icon = Icons.Outlined.Lightbulb,
                                 action = {
                                     Icon(
@@ -109,6 +122,14 @@ fun SettingsPage(
                         desc = stringResource(R.string.accounts_desc),
                         icon = Icons.Outlined.AccountCircle,
                         onClick = navigateToAccounts
+                    )
+                }
+                item {
+                    SelectableSettingGroupItem(
+                        title = stringResource(R.string.ai),
+                        desc = stringResource(R.string.ai_desc),
+                        icon = Icons.Outlined.AutoAwesome,
+                        onClick = navigateToAi
                     )
                 }
                 item {

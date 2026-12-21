@@ -10,21 +10,24 @@ import com.rometools.rome.feed.synd.SyndFeed
 import com.rometools.rome.feed.synd.SyndImageImpl
 import com.rometools.rome.io.SyndFeedInput
 import com.rometools.rome.io.XmlReader
-import java.io.ByteArrayInputStream
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.ByteArrayInputStream
 import java.nio.charset.Charset
 import java.util.*
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import me.ash.reader.domain.model.article.Article
 import me.ash.reader.domain.model.feed.Feed
 import me.ash.reader.domain.repository.FeedDao
 import me.ash.reader.infrastructure.di.IODispatcher
 import me.ash.reader.infrastructure.html.Readability
-import me.ash.reader.ui.ext.currentAccountId
+import me.ash.reader.infrastructure.net.awaitBody
 import me.ash.reader.ui.ext.decodeHTML
-import me.ash.reader.ui.ext.extractDomain
 import me.ash.reader.ui.ext.isFuture
 import me.ash.reader.ui.ext.spacerDollar
 import okhttp3.OkHttpClient
@@ -33,9 +36,14 @@ import okhttp3.executeAsync
 import okhttp3.internal.commonIsSuccessful
 import okio.IOException
 import org.jsoup.Jsoup
+import timber.log.Timber
 
 val enclosureRegex = """<enclosure\s+url="([^"]+)"\s+type=".*"\s*/>""".toRegex()
 val imgRegex = """img.*?src=(["'])((?!data).*?)\1""".toRegex(RegexOption.DOT_MATCHES_ALL)
+
+internal const val MIN_FULL_CONTENT_TEXT_LENGTH = 500
+
+internal fun fullContentTextLength(html: String): Int = Jsoup.parse(html).text().length
 
 /** Some operations on RSS. */
 class RssHelper
@@ -44,7 +52,14 @@ constructor(
     @ApplicationContext private val context: Context,
     @IODispatcher private val ioDispatcher: CoroutineDispatcher,
     private val okHttpClient: OkHttpClient,
+    private val siteRuleRepository: SiteRuleRepository,
+    private val renderedPageFetcher: RenderedPageFetcher,
+    private val googleNewsLinkResolver: GoogleNewsLinkResolver,
 ) {
+
+    private val feedClient by lazy {
+        okHttpClient.newBuilder().callTimeout(20, TimeUnit.SECONDS).build()
+    }
 
     data class SearchFeedResult(
         val feed: SyndFeed,
@@ -113,87 +128,141 @@ constructor(
     }
 
     @Throws(Exception::class)
-    suspend fun parseFullContent(link: String, title: String): String {
+    suspend fun parseFullContent(
+        link: String,
+        title: String,
+        allowRenderedFallback: Boolean = true,
+    ): String {
         return withContext(ioDispatcher) {
-            val response = response(okHttpClient, link)
-            if (response.commonIsSuccessful) {
-                val responseBody = response.body
-                val charset = responseBody.contentType()?.charset()
-                val content =
-                    responseBody.source().use {
-                        if (charset != null) {
-                            return@use it.readString(charset)
-                        }
+            val resolvedLink = googleNewsLinkResolver.resolve(link) ?: link
+            val rule = siteRuleRepository.ruleFor(resolvedLink)
+            val httpResult = runCatching { fetchFullContentViaHttp(resolvedLink, title, rule) }
+            httpResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val httpContent = httpResult.getOrNull()
+            if (httpContent != null &&
+                fullContentTextLength(httpContent) >= MIN_FULL_CONTENT_TEXT_LENGTH) {
+                return@withContext httpContent
+            }
+            if (!allowRenderedFallback) {
+                return@withContext httpContent
+                    ?: throw httpResult.exceptionOrNull()
+                        ?: IOException("Unable to extract article content")
+            }
 
-                        val peekContent = it.peek().readString(Charsets.UTF_8)
+            Timber.tag("FullContent")
+                .d(
+                    "HTTP extraction for %s yielded %d chars, trying WebView fallback",
+                    resolvedLink,
+                    httpContent?.let(::fullContentTextLength) ?: 0,
+                )
+            val renderedResult = runCatching { renderedPageFetcher.fetchHtml(resolvedLink, rule) }
+            renderedResult.exceptionOrNull()?.let { if (it is CancellationException) throw it }
+            val renderedContent =
+                renderedResult.getOrNull()?.let { extractArticleContent(it, resolvedLink, title) }
+            Timber.tag("FullContent")
+                .d(
+                    "WebView fallback for %s yielded %d chars",
+                    resolvedLink,
+                    renderedContent?.let(::fullContentTextLength) ?: 0,
+                )
 
-                        val charsetFromMeta =
-                            runCatching {
-                                    val element =
-                                        Jsoup.parse(peekContent, link)
-                                            .selectFirst("meta[http-equiv=content-type]")
-                                    return@runCatching if (element == null) Charsets.UTF_8
-                                    else {
-                                        element
-                                            .attr("content")
-                                            .substringAfter("charset=")
-                                            .removeSurrounding("\"")
-                                            .lowercase()
-                                            .let { Charset.forName(it) }
-                                    }
-                                }
-                                .getOrDefault(Charsets.UTF_8)
-
-                        if (charsetFromMeta == Charsets.UTF_8) {
-                            peekContent
-                        } else {
-                            it.readString(charsetFromMeta)
-                        }
-                    }
-
-                val articleContent = Readability.parseToElement(content, link)
-                articleContent?.let {
-                    val h1Element = articleContent.selectFirst("h1")
-                    if (h1Element != null && h1Element.hasText() && h1Element.text() == title) {
-                        h1Element.remove()
-                    }
-                    articleContent.toString()
-                } ?: throw IOException("articleContent is null")
-            } else throw IOException(response.message)
+            listOfNotNull(httpContent, renderedContent).maxByOrNull(::fullContentTextLength)
+                ?: throw httpResult.exceptionOrNull()
+                    ?: IOException("Unable to extract article content")
         }
+    }
+
+    private suspend fun fetchFullContentViaHttp(
+        link: String,
+        title: String,
+        rule: SiteFetchRule?,
+    ): String {
+        val request = Request.Builder().url(link)
+        rule?.let { SiteFetchRuleApplier.apply(it, request) }
+        val response = okHttpClient.newCall(request.build()).executeAsync()
+        if (!response.commonIsSuccessful) {
+            response.close()
+            throw IOException("HTTP ${response.code} ${response.message}".trim())
+        }
+        val responseBody = response.body
+        val charset = responseBody.contentType()?.charset()
+        val content =
+            responseBody.source().use {
+                if (charset != null) {
+                    return@use it.readString(charset)
+                }
+
+                val peekContent = it.peek().readString(Charsets.UTF_8)
+
+                val charsetFromMeta =
+                    runCatching {
+                            val element =
+                                Jsoup.parse(peekContent, link)
+                                    .selectFirst("meta[http-equiv=content-type]")
+                            return@runCatching if (element == null) Charsets.UTF_8
+                            else {
+                                element
+                                    .attr("content")
+                                    .substringAfter("charset=")
+                                    .removeSurrounding("\"")
+                                    .lowercase()
+                                    .let { Charset.forName(it) }
+                            }
+                        }
+                        .getOrDefault(Charsets.UTF_8)
+
+                if (charsetFromMeta == Charsets.UTF_8) {
+                    peekContent
+                } else {
+                    it.readString(charsetFromMeta)
+                }
+            }
+
+        return extractArticleContent(content, link, title)
+            ?: throw IOException("Unable to extract article content")
+    }
+
+    private fun extractArticleContent(content: String, link: String, title: String): String? {
+        val articleContent = Readability.parseToElement(content, link) ?: return null
+        val h1Element = articleContent.selectFirst("h1")
+        if (h1Element != null && h1Element.hasText() && h1Element.text() == title) {
+            h1Element.remove()
+        }
+        return articleContent.toString()
     }
 
     suspend fun queryRssXml(
         feed: Feed,
         latestLink: String?,
         preDate: Date = Date(),
-    ): List<Article> =
-        try {
-            val accountId = context.currentAccountId
-            val response = response(okHttpClient, feed.url)
-            val contentType = response.header("Content-Type")
-
-            val httpContentType =
-                contentType?.let {
-                    if (it.contains("charset=", ignoreCase = true)) it
-                    else "$it; charset=UTF-8"
-                } ?: "text/xml; charset=UTF-8"
-
-            response.body.byteStream().use { inputStream ->
-                SyndFeedInput()
-                    .apply { isPreserveWireFeed = true }
-                    .build(XmlReader(inputStream, httpContentType))
-                    .entries
-                    .asSequence()
-                    .takeWhile { latestLink == null || latestLink != it.link }
-                    .map { buildArticleFromSyndEntry(feed, accountId, it, preDate) }
-                    .toList()
+        accountId: Int = feed.accountId,
+    ): List<Article> = withContext(ioDispatcher) {
+        val startedAt = System.currentTimeMillis()
+        val (body, contentType) =
+            feedClient.newCall(Request.Builder().url(feed.url).build()).awaitBody { response ->
+                if (!response.isSuccessful) throw IOException("HTTP ${response.code}: ${feed.url}")
+                response.body.bytes() to toHttpContentType(response.header("Content-Type"))
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
-            Log.e("RLog", "queryRssXml[${feed.name}]: ${e.message}")
-            listOf()
+        Timber.tag("FeedRefresh").d("Downloaded %s in %d ms", feed.name, System.currentTimeMillis() - startedAt)
+        coroutineContext.ensureActive()
+        val parseStartedAt = System.currentTimeMillis()
+        val currentContext = coroutineContext
+        ByteArrayInputStream(body).use { inputStream ->
+            SyndFeedInput()
+                .apply { isPreserveWireFeed = true }
+                .build(XmlReader(inputStream, contentType))
+                .entries
+                .asSequence()
+                .takeWhile { latestLink == null || latestLink != it.link }
+                .map {
+                    currentContext.ensureActive()
+                    buildArticleFromSyndEntry(feed, accountId, it, preDate)
+                }
+                .toList()
+        }.also {
+            Timber.tag("FeedRefresh").d("Parsed %s (%d articles) in %d ms", feed.name, it.size, System.currentTimeMillis() - parseStartedAt)
         }
+    }
 
     fun buildArticleFromSyndEntry(
         feed: Feed,
@@ -284,15 +353,17 @@ constructor(
 
     suspend fun queryRssIconLink(feedLink: String?): String? {
         if (feedLink.isNullOrEmpty()) return null
-        val iconFinder = BestIconFinder(okHttpClient)
-        val domain = feedLink.extractDomain()
-        return iconFinder.findBestIcon(domain ?: feedLink).also {
-            Log.i("RLog", "queryRssIconByLink: get $it from $domain")
+        return withContext(ioDispatcher) {
+            val iconFinder = BestIconFinder(okHttpClient)
+            val startedAt = System.currentTimeMillis()
+            iconFinder.findBestIcon(feedLink).also {
+                Timber.tag("FeedIcon").d("Icon lookup for %s took %d ms", feedLink, System.currentTimeMillis() - startedAt)
+            }
         }
     }
 
     suspend fun saveRssIcon(feedDao: FeedDao, feed: Feed, iconLink: String) {
-        feedDao.update(feed.copy(icon = iconLink))
+        feedDao.updateIcon(feed.id, feed.url, iconLink)
     }
 
     private suspend fun response(client: OkHttpClient, url: String): okhttp3.Response =

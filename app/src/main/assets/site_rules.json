@@ -1,0 +1,1976 @@
+{
+  "source": {
+    "name": "Bypass Paywalls Clean",
+    "version": "4.5.1.7",
+    "license": "MIT",
+    "repository": "https://gitflic.ru/project/magnolia1234/bypass-paywalls-chrome-clean",
+    "archiveRepository": "https://gitflic.ru/project/magnolia1234/bpc_uploads",
+    "archiveCommit": "6ab4002106b4deafd0da851218021e91fd288695",
+    "generatedAt": "2026-12-20"
+  },
+  "rules": {
+    "360dx.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.360dx\\.com\\/(script|profiles\\/.+\\/crain_pelcro_user)\\.js)"
+    },
+    "60millions-mag.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "abc.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "abcmais.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js"
+    },
+    "abendblatt.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "abril.com.br": {
+      "blockRegex": "\\.abril\\.com\\.br\\/.+\\/abril-paywall\\/"
+    },
+    "actu.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "adage.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.adage\\.com\\/script\\.js)"
+    },
+    "adn.com": {
+      "blockRegex": "\\.adn\\.com\\/script\\.js"
+    },
+    "adweek.com": {
+      "blockRegex": "\\.adweek\\.com\\/wp-content\\/plugins\\/adw-zephr\\/"
+    },
+    "aerokurier.de": {
+      "blockRegex": "\\.aerokurier\\.de\\/thenewsbar\\/config\\/"
+    },
+    "afr.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "aisnenouvelle.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "ajc.com": {
+      "blockRegex": "\\.ajc\\.com\\/api\\/tinypass\\.min\\.js",
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "al.com": {
+      "blockRegex": "\\.sophi\\.io\\/"
+    },
+    "allgemeine-zeitung.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "alternatives-economiques.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "americanaffairsjournal.org": {
+      "blockRegex": "\\/americanaffairsjournal\\.org\\/wp-content\\/mu-plugins\\/app\\/src\\/paywall\\/paywall\\.js"
+    },
+    "americanbanker.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "americanpurpose.com": {
+      "blockRegex": "\\/steadyhq\\.com\\/"
+    },
+    "americastestkitchen.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "anandabazar.com": {
+      "blockRegex": "\\.anandabazar\\.com\\/subscription-assets\\/js\\/paywall.*\\.js"
+    },
+    "aoc.media": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "apollo-magazine.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "ara.cat": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "arabalears.cat": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "architecturaldigest.com": {
+      "blockRegex": "www\\.architecturaldigest\\.com\\/[-\\w]+$"
+    },
+    "artnet.com": {
+      "blockRegex": "(\\.artnet\\.com\\/paywall-ajax\\.php|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "asia.nikkei.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "atlantico.fr": {
+      "blockRegex": "\\.tonos\\.gjirafa\\.tech\\/init\\/access"
+    },
+    "auto-motor-und-sport.de": {
+      "blockRegex": "\\.auto-motor-und-sport\\.de\\/thenewsbar\\/config\\/"
+    },
+    "auto-swiat.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "automobilwoche.de": {
+      "blockRegex": "(\\.automobilwoche\\.de\\/script\\.js|js\\.pelcro\\.com\\/|\\.sophi\\.io\\/)"
+    },
+    "autonews.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.autonews\\.com\\/script\\.js)"
+    },
+    "autoplus.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "autosport.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "axios.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "backpacker.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "baltimoresun.com": {
+      "blockRegex": "(\\.baltimoresun\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "bbc.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "bendigoadvertiser.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "beobachter.ch": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "berliner-zeitung.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "berlingske.dk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "betamtb.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "betternutrition.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "bicycling.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "billboard.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "bizjournals.com": {
+      "blockRegex": "\\.cxense\\.com\\/"
+    },
+    "blick.ch": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "bloomberg.com": {
+      "blockRegex": "\\.bwbx\\.io\\/s3\\/fence\\/fortress-client\\/.+\\.css"
+    },
+    "bnd.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "bonappetit.com": {
+      "blockRegex": "www\\.bonappetit\\.com\\/[-\\w]+$"
+    },
+    "bordermail.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "bostonglobe.com": {
+      "blockRegex": "(\\.blueconic\\.net\\/|meter\\.bostonglobe\\.com\\/js\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "bostonherald.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "braunschweiger-zeitung.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "brisbanetimes.com.au": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "bt.no": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "buffalonews.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "businessday.co.za": {
+      "blockRegex": "\\.arc-cdn\\.net\\/arc\\/subs\\/p\\.min\\.js"
+    },
+    "businessinsider.com": {
+      "blockRegex": "(\\.businessinsider\\.com\\/chunks\\/scripts\\/\\d.+\\.js|\\.sophi\\.io\\/)",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "businessinsider.com.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "businessinsider.jp": {
+      "blockRegex": "(\\.cxense\\.com\\/|\\.piano\\.io\\/)"
+    },
+    "businessinsider.nl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "businessoffashion.com": {
+      "blockRegex": "\\.businessoffashion\\.com\\/arc-platform-proxy\\.js"
+    },
+    "businesspost.ie": {
+      "blockRegex": "\\.businesspost\\.ie\\/api\\/tinypass\\.min\\.js"
+    },
+    "calgaryherald.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "canarias7.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "canberratimes.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "capitalgazette.com": {
+      "blockRegex": "(\\.capitalgazette\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "caravanmagazine.in": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "causeur.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "centralwesterndaily.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "cerveauetpsycho.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "challenges.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "charlotteobserver.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "chicago.suntimes.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "chicagobusiness.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.chicagobusiness\\.com\\/script\\.js)"
+    },
+    "chicagotribune.com": {
+      "blockRegex": "(\\.chicagotribune\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "chronicle.com": {
+      "blockRegex": "\\.chronicle\\.com\\/script\\.js"
+    },
+    "chunichi.co.jp": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "citywire.com": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "clarin.com": {
+      "blockRegex": "zonda\\.clarin\\.com\\/"
+    },
+    "cleaneatingmag.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "cleveland.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?cleveland\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "climbing.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "cnbc.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "cntraveler.com": {
+      "blockRegex": "www\\.cntraveler\\.com\\/[-\\w]+$"
+    },
+    "commentary.org": {
+      "blockRegex": "\\.commentary\\.org\\/.+\\/js\\/dg-locker-public\\.js"
+    },
+    "connaissancedesarts.com": {
+      "blockRegex": "\\.connaissancedesarts\\.com\\/wp-content\\/.+\\/vendor\\/iptools-jquery-inview\\.min\\.js"
+    },
+    "correiodopovo.com.br": {
+      "blockRegex": "(paywall\\.correiodopovo\\.com\\.br|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "corriere.it": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ith9ueyuhu\\.it\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "corriereadriatico.it": {
+      "blockRegex": "(\\.(cedscdn|cedsdigital)\\.it\\/.+\\/(PaywallMeter|cmpConsentWall)\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.m?js)"
+    },
+    "cosmopolitan.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "cosmopolitan.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "countryliving.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "courant.com": {
+      "blockRegex": "(\\.courant\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "courrier-picard.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "crainscleveland.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.crainscleveland\\.com\\/script\\.js)"
+    },
+    "crainsdetroit.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.crainsdetroit\\.com\\/script\\.js)"
+    },
+    "crainsgrandrapids.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.crainsgrandrapids\\.com\\/script\\.js)"
+    },
+    "crainsnewyork.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.crainsnewyork\\.com\\/script\\.js)"
+    },
+    "ctinsider.com": {
+      "blockRegex": "(\\.ctinsider\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "ctpost.com": {
+      "blockRegex": "(\\.ctpost\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "curbed.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "dagensmedicin.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "dagsavisen.no": {
+      "blockRegex": "\\.piano\\.io\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "dailyadvertiser.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "dailyherald.com": {
+      "blockRegex": "(\\.dailyherald\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "dailyliberal.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "dailymail.com": {
+      "blockRegex": "\\.dailymail\\.com\\/zephr\\/feature"
+    },
+    "dailypress.com": {
+      "blockRegex": "(\\.dailypress\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "dailyrecord.co.uk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "dallasnews.com": {
+      "blockRegex": "(\\.dallasnews\\.com\\/script\\.js|js\\.matheranalytics\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "daytondailynews.com": {
+      "blockRegex": "js\\.pelcro\\.com\\/"
+    },
+    "delish.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "demorgen.be": {
+      "blockRegex": "(\\.demorgen\\.be\\/temptation\\/resolve|temptation\\.demorgen\\.be\\/temptation\\.js)"
+    },
+    "denverpost.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "derstandard.at": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "df.cl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "dhnet.be": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "diariocorreo.pe": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\/diariocorreo\\.pe\\/pf\\/dist\\/engine\\/react\\.js)"
+    },
+    "diariodemallorca.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "diariodesevilla.es": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "diariosur.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "diariovasco.com": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "diepresse.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "digiday.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "eastbaytimes.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "echo-online.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "economictimes.com": {
+      "urlPattern": "\\.economictimes\\.com\\/.+\\.cms",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "economictimes.indiatimes.com": {
+      "urlPattern": "\\/economictimes\\.indiatimes\\.com\\/.+\\.cms",
+      "blockRegex": "apw\\.economictimes\\.indiatimes\\.com\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "economist.com": {
+      "blockRegex": "(\\/zephr\\/feature|\\.economist\\.com\\/(latest\\/wall-ui|script)\\.js)"
+    },
+    "editorialedomani.it": {
+      "blockRegex": "(\\.editorialedomani\\.it\\/pelcro\\.js|js\\.pelcro\\.com\\/)"
+    },
+    "edmontonjournal.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "elcomercio.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elcomercio.pe": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\/elcomercio\\.pe\\/pf\\/dist\\/engine\\/react\\.js)"
+    },
+    "elcorreo.com": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "eldeber.com.bo": {
+      "blockRegex": "cdn\\.lavoz\\.com\\.ar\\/sites\\/.+\\/paywall\\/eldeber\\/pw\\.js"
+    },
+    "eldia.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "eldiario.es": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "eldiariomontanes.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elespanol.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "elespectador.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.cxense\\.com\\/|js\\.matheranalytics\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elle.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "elle.fr": {
+      "blockRegex": "(\\.poool\\.fr\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elledecor.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "elmercurio.com": {
+      "blockRegex": "\\.(elmercurio\\.com|emol\\.cl)\\/(.+\\/)?js\\/(.+\\/)?(modal|merPramV\\d|(FuncionesComun|PramModal)\\.min)\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "elmundo.es": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "elnortedecastilla.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elnuevoherald.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "elobservador.com.uy": {
+      "blockRegex": "(\\.elobservador\\.com\\.uy\\/shares|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elpais.com": {
+      "blockRegex": "(\\.prisa\\.com\\/dist\\/subs\\/pmwall\\/.+\\/pmwall\\.min\\.js|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "elpais.com.uy": {
+      "blockRegex": "(\\.elpais\\.com\\.uy\\/user\\/authStatus|\\.evolok\\.net\\/|\\.cxense\\.com\\/)"
+    },
+    "elperiodico.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "eltiempo.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "eltribuno.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "eluniversal.com.mx": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "eluniverso.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "em.com.br": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js"
+    },
+    "entrepreneur.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "epe.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "epicurious.com": {
+      "blockRegex": "www\\.epicurious\\.com\\/[-\\w]+$"
+    },
+    "epoch.org.il": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "esprit.presse.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "esquire.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "estadao.com.br": {
+      "blockRegex": "(\\.estadao\\.com\\.br\\/(paywall\\/|access\\.js)|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "exame.com": {
+      "blockRegex": "\\/exame\\.com\\/_next\\/static\\/chunks\\/app\\/%5B.+\\.js"
+    },
+    "examiner.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "expansion.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "express.co.uk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "expressnews.com": {
+      "blockRegex": "(\\.expressnews\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "falter.at": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "farodevigo.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "fastcompany.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.fastcompany\\.com\\/script\\.js)"
+    },
+    "financialexpress.com": {
+      "blockRegex": "(\\.financialexpress\\.com\\/.+\\/min\\/premiumStoryContent\\.js|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "financialpost.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "firstthings.com": {
+      "blockRegex": "\\/firstthings\\.com\\/wp-content\\/plugins\\/leaky-paywall\\/js\\/leaky-paywall-cookie\\.js"
+    },
+    "flair.nl": {
+      "blockRegex": "(\\.flair\\.nl\\/temptation\\/resolve|temptation\\.flair\\.nl\\/temptation\\.js)"
+    },
+    "flugrevue.de": {
+      "blockRegex": "\\.flugrevue\\.de\\/thenewsbar\\/config\\/"
+    },
+    "fnlondon.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "focusplus.de": {
+      "blockRegex": "\\.piano\\.io\\/xbuilder\\/experience\\/execute"
+    },
+    "fokus.se": {
+      "blockRegex": "\\.fokus\\.se\\/app\\/.+\\/sesamy-fpg\\.js"
+    },
+    "forbes.com": {
+      "blockRegex": "(\\.forbes\\.com\\/zephr\\/feature|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "forbes.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "foreignaffairs.com": {
+      "blockRegex": "\\.foreignaffairs\\.com\\/modules\\/custom\\/fa_paywall_js\\/js\\/paywall\\.js"
+    },
+    "foreignpolicy.com": {
+      "blockRegex": "(\\.foreignpolicy\\.com\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "fortune.com": {
+      "blockRegex": "\\.fortune\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "fr.de": {
+      "blockRegex": "\\.fr\\.de\\/sub\\/js\\/pc-offer-west\\.js"
+    },
+    "franc-tireur.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "freiepresse.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "fresnobee.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "ft.com": {
+      "referer": "https://www.google.com/"
+    },
+    "ftm.eu": {
+      "blockRegex": "\\.ftm\\.(nl|eu)\\/js\\/routing\\?"
+    },
+    "ftm.nl": {
+      "blockRegex": "\\.ftm\\.(nl|eu)\\/js\\/routing\\?"
+    },
+    "ga.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "gauchazh.clicrbs.com.br": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "gazetadopovo.com.br": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.cxense\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "gbnews.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "genomeweb.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.genomeweb\\.com\\/(script|profiles\\/.+\\/crain_pelcro_user)\\.js)"
+    },
+    "gestion.pe": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\/gestion\\.pe\\/pf\\/dist\\/engine\\/react\\.js)"
+    },
+    "globes.co.il": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "globo.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "glossy.co": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "goodhousekeeping.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "gq.com": {
+      "blockRegex": "www\\.gq\\.com\\/[-\\w]+$"
+    },
+    "groene.nl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "grubstreet.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "haaretz.co.il": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "haaretz.com": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "halifaxherald.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "handelsblatt.com": {
+      "urlPattern": "\\.handelsblatt\\.com\\/.+\\.html",
+      "blockRegex": "\\.piano\\.io\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "handelszeitung.ch": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "harpers.org": {
+      "blockRegex": "\\/harpers\\.org\\/wp-content\\/themes\\/timber\\/static\\/js\\/modal.+\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "harpersbazaar.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "harzkurier.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "haz.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "hbr.org": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "hindustantimes.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "historyextra.com": {
+      "blockRegex": "\\.historyextra\\.com\\/zephr\\/feature"
+    },
+    "historytoday.com": {
+      "blockRegex": "app\\.historytoday\\.com\\/pugpig-websmartbanner\\.js"
+    },
+    "hola.com": {
+      "blockRegex": "(\\.hola\\.com\\/evolok\\/ev-em\\.min\\.js|\\.poool\\.fr\\/)"
+    },
+    "housebeautiful.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "houstonchronicle.com": {
+      "blockRegex": "(\\.houstonchronicle\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "hoy.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "humo.be": {
+      "blockRegex": "(\\.humo\\.be\\/temptation\\/resolve|temptation\\.humo\\.be\\/temptation\\.js)"
+    },
+    "ideal.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "ikz-online.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "ilfattoquotidiano.it": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js"
+    },
+    "ilfoglio.it": {
+      "blockRegex": "\\.newsmemory\\.com\\/\\?meter"
+    },
+    "ilgazzettino.it": {
+      "blockRegex": "(\\.(cedscdn|cedsdigital)\\.it\\/.+\\/(PaywallMeter|cmpConsentWall)\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.m?js)"
+    },
+    "ilgiorno.it": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "illawarramercury.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "ilmanifesto.it": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ilmattino.it": {
+      "blockRegex": "(\\.(cedscdn|cedsdigital)\\.it\\/.+\\/(PaywallMeter|cmpConsentWall)\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.m?js)"
+    },
+    "ilmessaggero.it": {
+      "blockRegex": "(\\.(cedscdn|cedsdigital)\\.it\\/.+\\/(PaywallMeter|cmpConsentWall)\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.m?js)"
+    },
+    "ilrestodelcarlino.it": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "ilsole24ore.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "iltelegrafolivorno.it": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "inc.com": {
+      "blockRegex": "\\/olytics\\.omeda\\.com\\/"
+    },
+    "inc42.com": {
+      "blockRegex": "(\\/inc42\\.com\\/wp-admin\\/admin-ajax\\.php$|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "indianexpress.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "indiatoday.in": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "inews.co.uk": {
+      "blockRegex": "\\.inews\\.co\\.uk\\/api\\/tinypass\\.min\\.js"
+    },
+    "infolibre.es": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "informacion.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "inquirer.com": {
+      "blockRegex": "\\.sophi\\.io\\/"
+    },
+    "insidehighered.com": {
+      "blockRegex": "js\\.pelcro\\.com\\/"
+    },
+    "internazionale.it": {
+      "blockRegex": "\\.internazionale\\.it\\/templates_js_ajax\\.inc\\.php"
+    },
+    "investors.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "investorschronicle.co.uk": {
+      "referer": "https://www.google.com/"
+    },
+    "irishmirror.ie": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "irishnews.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "irishtimes.com": {
+      "blockRegex": "\\.irishtimes\\.com\\/zephr\\/feature"
+    },
+    "italian.tech": {
+      "blockRegex": "scripts\\.repubblica\\.it\\/pw\\/pw\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "japantimes.co.jp": {
+      "blockRegex": "\\.cxense\\.com\\/"
+    },
+    "jazzwise.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "journalnow.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "journalstar.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "jpost.com": {
+      "blockRegex": "\\.jpost\\.com\\/js\\/js_article\\.min\\.js"
+    },
+    "kansas.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "kansascity.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "kathimerini.gr": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "kentucky.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "kn-online.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "komputerswiat.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "kurier.at": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "la-croix.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "labusinessjournal.com": {
+      "blockRegex": "\\/olytics\\.omeda\\.com\\/"
+    },
+    "ladiaria.com.uy": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lagaceta.com.ar": {
+      "blockRegex": "\\.lagaceta\\.com\\.ar\\/ajax\\/getInfo",
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "lalibre.be": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "lamontagne.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lanazione.it": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "laprovincia.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "lardennais.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "larioja.com": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "lasegunda.com": {
+      "blockRegex": "\\.emol\\.cl\\/(.+\\/)?(pram-modal|PramModal)\\.min\\.js"
+    },
+    "lasprovincias.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "lasvegassun.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/gmg\\/loader\\.min\\.js"
+    },
+    "latercera.com": {
+      "blockRegex": "\\.latercera\\.com\\/arc\\/subs\\/p\\.min\\.js"
+    },
+    "latimes.com": {
+      "blockRegex": "(\\.latimes\\.com\\/meteringjs|\\.californiatimes\\.com\\/(caltimes\\/latimes\\/Bootstrap|modalityjs\\/latest)\\.js)"
+    },
+    "lavanguardia.com": {
+      "blockRegex": "\\/ev\\.lavanguardia\\.com\\/"
+    },
+    "lavenir.net": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "laverdad.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "lavoixdunord.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "lavoz.com.ar": {
+      "blockRegex": "zonda\\.clarin\\.com\\/"
+    },
+    "lavozdigital.es": {
+      "blockRegex": "(\\.evolok\\.net\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "law.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "le1hebdo.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "ledevoir.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "lehighvalleylive.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?lehighvalleylive\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "lejdd.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lemessager.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "leparisien.fr": {
+      "urlPattern": "\\/www\\.leparisien\\.fr\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lepoint.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lequipe.fr": {
+      "blockRegex": "(\\.poool\\.fr\\/|\\.lequipe\\.fr\\/assets\\/js\\/.*[wW]all.+\\.js)"
+    },
+    "lequotidiendumedecin.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lequotidiendupharmacien.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lerevenu.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "lescienze.it": {
+      "blockRegex": "scripts\\.repubblica\\.it\\/pw\\/pw\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "lesinrocks.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "lesoir.be": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "lesoleil.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "lest-eclair.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "letelegramme.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "levante-emv.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "libelle.nl": {
+      "blockRegex": "(\\.libelle\\.nl\\/temptation\\/resolve|temptation\\.libelle\\.nl\\/temptation\\.js)"
+    },
+    "liberation-champagne.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "livemint.com": {
+      "blockRegex": "(\\.livemint\\.com\\/lm-img\\/subscription\\/|\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "ln-online.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "lne.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "loeildelaphotographie.com": {
+      "blockRegex": "cdn\\.loeildelaphotographie\\.com\\/wp-content\\/.+\\/hague-child\\/js\\/script-.+\\.js"
+    },
+    "lopinion.fr": {
+      "blockRegex": "\\.piano\\.io\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "losandes.com.ar": {
+      "blockRegex": "cdn\\.lavoz\\.com\\.ar\\/sites\\/.+\\/paywall\\/losandes\\/pw\\.js"
+    },
+    "lunion.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "lvz.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "madison.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "mallorcazeitung.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "manoramaonline.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "marca.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "margriet.nl": {
+      "blockRegex": "(\\.margriet\\.nl\\/temptation\\/resolve|temptation\\.margriet\\.nl\\/temptation\\.js)"
+    },
+    "marketwatch.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.cxense\\.com\\/)",
+      "referer": "https://www.drudgereport.com/"
+    },
+    "masslive.com": {
+      "blockRegex": "\\.sophi\\.io\\/"
+    },
+    "maz-online.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "mcall.com": {
+      "blockRegex": "(\\.mcall\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "mcclatchydc.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "medscape.com": {
+      "blockRegex": "\\.adobedtm\\.com\\/.+\\/launch-.+\\.js"
+    },
+    "menshealth.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "mercurynews.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "meretmarine.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "merkur.de": {
+      "blockRegex": "\\.merkur\\.de\\/sub\\/js\\/pc-offer-west\\.js"
+    },
+    "mexiconewsdaily.com": {
+      "blockRegex": "\\/mexiconewsdaily\\.com\\/wp-json\\/leaky-paywall\\/v1\\/check-restrictions"
+    },
+    "miamiherald.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "mid-day.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "milenio.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "mirror.co.uk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "mittelbayerische.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "mlive.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?mlive\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "modernhealthcare.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.modernhealthcare\\.com\\/script\\.js)"
+    },
+    "modernretail.co": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "monacomatin.mc": {
+      "blockRegex": "(\\.qiota\\.com\\/|\\.nicematin\\.com\\/build\\/js\\/viewpay\\..+\\.js)"
+    },
+    "monocle.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "montrealgazette.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "morgenpost.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "motorradonline.de": {
+      "blockRegex": "\\.motorradonline\\.de\\/thenewsbar\\/config\\/"
+    },
+    "motorsportmagazine.com": {
+      "blockRegex": "\\.motorsportmagazine\\.com\\/wp-admin\\/admin-ajax\\.php"
+    },
+    "moustique.be": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "mundodeportivo.com": {
+      "blockRegex": "\\/ev\\.mundodeportivo\\.com\\/"
+    },
+    "musicomh.com": {
+      "blockRegex": "(\\.axate\\.io\\/|\\.musicomh\\.com\\/wp-content\\/.+\\/bundle\\.js)"
+    },
+    "nationalgeographic.com": {
+      "blockRegex": "cdn\\.registerdisney\\.go\\.com\\/",
+      "xForwardedForMode": "eu"
+    },
+    "nationalgeographic.com.es": {
+      "blockRegex": "\\.nationalgeographic\\.com\\.es\\/Content\\/js\\/lib\\/runtime\\.min\\.js"
+    },
+    "nationalgeographic.nl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "nationalpost.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "nautil.us": {
+      "blockRegex": "\\/nautil\\.us\\/_next\\/static\\/chunks\\/pages\\/_sites\\/%5BsiteSlug%5D\\/%5B\\.\\.\\.slug.+\\.js"
+    },
+    "nbcnews.com": {
+      "blockRegex": "\\.tinypass\\.com\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ndtvprofit.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js"
+    },
+    "neuepresse.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "newcastleherald.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "newrepublic.com": {
+      "blockRegex": "\\/blink\\.net\\/.+\\/blink-sdk\\.js"
+    },
+    "newscientist.com": {
+      "blockRegex": "(\\.newscientist\\.com\\/api\\/tinypass\\.min\\.js|appan\\.newscientist\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "newsday.com": {
+      "blockRegex": "\\.newsday\\.com\\/nd-user\\/nd_user_ace\\.bundle\\.js"
+    },
+    "newsobserver.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "newstatesman.com": {
+      "blockRegex": "(\\.piano\\.io\\/|magazine\\.newstatesman\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "newsweek.com": {
+      "blockRegex": "\\.newsweek\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "newsweek.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "newyorker.com": {
+      "blockRegex": "www\\.newyorker\\.com\\/[-\\w]+$"
+    },
+    "nhregister.com": {
+      "blockRegex": "(\\.nhregister\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "niagarafallsreview.ca": {
+      "blockRegex": "\\.niagarafallsreview\\.ca\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "nicematin.com": {
+      "blockRegex": "(\\.qiota\\.com\\/|\\.nicematin\\.com\\/build\\/js\\/viewpay\\..+\\.js)"
+    },
+    "nj.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?nj\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "nola.com": {
+      "blockRegex": "(\\.nola\\.com\\/(script|.+\\/tncms\\/api\\/access\\..+)\\.js|\\.townnews\\.com\\/.+\\/engage\\.min\\.js)"
+    },
+    "nordlittoral.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "northerndailyleader.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "noz.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "nrc.nl": {
+      "blockRegex": "\\.nrc\\.nl\\/paywall-api\\/api\\/zephr"
+    },
+    "nrz.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "nsctotal.com.br": {
+      "blockRegex": "\\.nsctotal\\.com\\.br\\/wp-content\\/themes\\/nsctotal\\/js\\/paywall\\.min\\.js"
+    },
+    "nv.ua": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "nwitimes.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "nwzonline.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "nybooks.com": {
+      "blockRegex": "\\.nybooks\\.com\\/wp-admin\\/admin-ajax\\.php"
+    },
+    "nydailynews.com": {
+      "blockRegex": "(\\.nydailynews\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "nymag.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "nypost.com": {
+      "blockRegex": "\\.nypost\\.com\\/zephr\\/feature"
+    },
+    "nyteknik.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "nytimes.com": {
+      "blockRegex": "(\\.nytimes\\.com\\/(meter\\.js|svc\\/onsite-messaging\\/query)|mwcm\\.nyt\\.com\\/.+\\.js|cooking\\.nytimes\\.com\\/api\\/.+\\/access)",
+      "userAgent": "Mozilla/5.0 (compatible; Google-InspectionTool/1.0)"
+    },
+    "nzherald.co.nz": {
+      "blockRegex": "\\.nzherald\\.co\\.nz\\/zephr\\/"
+    },
+    "nzz.ch": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/|tms\\.danzz\\.ch\\/scripts\\/t\\.min\\.js)"
+    },
+    "observador.pt": {
+      "blockRegex": "\\/observador\\.pt\\/wp-content\\/.+\\/paywall-compact-new\\.min\\.js"
+    },
+    "observer.co.uk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "ocbj.com": {
+      "blockRegex": "\\/olytics\\.omeda\\.com\\/"
+    },
+    "ocregister.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "oko.press": {
+      "blockRegex": "\\/oko\\.press\\/_next\\/static\\/chunks\\/pages\\/%5Bslug.+\\.js"
+    },
+    "ole.com.ar": {
+      "blockRegex": "zonda\\.clarin\\.com\\/"
+    },
+    "omaha.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "onet.pl": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "oprahdaily.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "oregonlive.com": {
+      "blockRegex": "\\.sophi\\.io\\/"
+    },
+    "orlandosentinel.com": {
+      "blockRegex": "(\\.orlandosentinel\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "ostdeutscheallgemeine.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "ostsee-zeitung.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "ottawacitizen.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "otz.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "outdoorlife.com": {
+      "blockRegex": "js\\.pelcro\\.com\\/"
+    },
+    "outsideonline.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "ovb-online.de": {
+      "blockRegex": "\\.ovb-online\\.de\\/sub\\/js\\/pc-offer-west\\.js"
+    },
+    "oxygenmag.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "paris-normandie.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "parismatch.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "parool.nl": {
+      "blockRegex": "(\\.parool\\.nl\\/temptation\\/resolve|temptation\\.parool\\.nl\\/temptation\\.js)"
+    },
+    "pastemagazine.com": {
+      "blockRegex": "\\.pastemagazine\\.com\\/wp-content\\/cache\\/autoptimize\\/js\\/autoptimize_.+\\.js"
+    },
+    "pb.pl": {
+      "blockRegex": "\\.pb\\.pl\\/api\\/tinypass\\.min\\.js"
+    },
+    "pennlive.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?pennlive\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "philanthropy.com": {
+      "blockRegex": "\\.philanthropy\\.com\\/script\\.js"
+    },
+    "philomag.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "pilotonline.com": {
+      "blockRegex": "(\\.pilotonline\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "pionline.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.pionline\\.com\\/script\\.js)"
+    },
+    "plasticsnews.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.plasticsnews\\.com\\/script\\.js)"
+    },
+    "pnp.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "politico.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "polityka.pl": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "popsci.com": {
+      "blockRegex": "js\\.pelcro\\.com\\/"
+    },
+    "popularmechanics.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "post-gazette.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "postandcourier.com": {
+      "blockRegex": "\\.flip-pay\\.com\\/"
+    },
+    "pourlascience.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "pourleco.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "precisionmedicineonline.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.precisionmedicineonline\\.com\\/(script|profiles\\/.+\\/crain_pelcro_user)\\.js)"
+    },
+    "pressenterprise.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "prevention.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "profil.at": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "prospectmagazine.co.uk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "publico.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "quotidiano.net": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "quotidianodipuglia.it": {
+      "blockRegex": "(\\.(cedscdn|cedsdigital)\\.it\\/.+\\/(PaywallMeter|cmpConsentWall)\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.m?js)"
+    },
+    "qz.com": {
+      "blockRegex": "\\.kinja-static\\.com\\/assets\\/.+\\/regwalled-content.+\\.js"
+    },
+    "repubblica.it": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js"
+    },
+    "reuters.com": {
+      "blockRegex": "\\.reuters\\.com\\/arc\\/subs\\/p\\.min\\.js"
+    },
+    "reviewjournal.com": {
+      "blockRegex": "\\.reviewjournal\\.com\\/wp-content\\/plugins\\/.+\\/loader_prod\\.min\\.js"
+    },
+    "revistaoeste.com": {
+      "blockRegex": "\\/revistaoeste\\.com\\/wp-content\\/.+\\/js\\/app\\..+\\.js"
+    },
+    "revue21.fr": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "revueconflits.com": {
+      "blockRegex": "\\.qiota\\.com\\/data"
+    },
+    "rheinpfalz.de": {
+      "blockRegex": "\\.piano\\.io\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "richmond.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "rnd.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "roadandtrack.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "rollingstone.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "rp-online.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "rubbernews.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.rubbernews\\.com\\/script\\.js)"
+    },
+    "rugbypass.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "runnersworld.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "saarbruecker-zeitung.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "sabado.pt": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js"
+    },
+    "sacbee.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "saechsische.de": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "sandiegouniontribune.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "science-et-vie.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "sciencesetavenir.fr": {
+      "blockRegex": "(\\.poool\\.fr\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "scientificamerican.com": {
+      "blockRegex": "\\.scientificamerican\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "scmp.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|cdn\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "scotsman.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "sdbj.com": {
+      "blockRegex": "\\/olytics\\.omeda\\.com\\/"
+    },
+    "seattletimes.com": {
+      "blockRegex": "(\\.seattletimes\\.com\\/.+\\/st-user-messaging.+\\.js|js\\.matheranalytics\\.com\\/)"
+    },
+    "semana.com": {
+      "blockRegex": "\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js"
+    },
+    "sfchronicle.com": {
+      "blockRegex": "(\\.sfchronicle\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "sfstandard.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "sfvbj.com": {
+      "blockRegex": "\\/olytics\\.omeda\\.com\\/"
+    },
+    "shreveportbossieradvocate.com": {
+      "blockRegex": "(\\.shreveportbossieradvocate\\.com\\/(script|.+\\/tncms\\/api\\/access\\..+)\\.js|\\.townnews\\.com\\/.+\\/engage\\.min\\.js)"
+    },
+    "shz.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "si.com": {
+      "blockRegex": "\\.si\\.com\\/script\\.js"
+    },
+    "silive.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?silive\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "skimag.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "slate.com": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/|\\.sophi\\.io\\/)"
+    },
+    "sloanreview.mit.edu": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\/sloanreview\\.mit\\.edu\\/.+\\/welcome-ad\\.js)"
+    },
+    "smh.com.au": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "sourcingjournal.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "spectator.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "spectator.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "spektrum.de": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "spglobal.com": {
+      "blockRegex": "\\.spglobal\\.com\\/script\\.js"
+    },
+    "spokesman.com": {
+      "blockRegex": "\\.wgchrrammzv\\.com\\/prod\\/spokesman\\/loader\\.min\\.js"
+    },
+    "sportico.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "standard.co.uk": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "standard.net.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "star-telegram.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "staradvertiser.com": {
+      "blockRegex": "js\\.matheranalytics\\.com\\/"
+    },
+    "startribune.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "statesman.com": {
+      "blockRegex": "(\\.statesman\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "statnews.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "stcatharinesstandard.ca": {
+      "blockRegex": "\\.stcatharinesstandard\\.ca\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "stereogum.com": {
+      "blockRegex": "\\/stereogum\\.com\\/_next\\/static\\/chunks\\/pages\\/_sites\\/%5BsiteSlug%5D\\/%5B\\.\\.\\.slug.+\\.js"
+    },
+    "stltoday.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "stylist.co.uk": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "sudinfo.be": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "sudouest.fr": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "sueddeutsche.de": {
+      "blockRegex": "\\.sueddeutsche\\.de\\/api\\/tinypass\\.min\\.js"
+    },
+    "sun-sentinel.com": {
+      "blockRegex": "(\\.sun-sentinel\\.com\\/(script|.+\\/loader-wp\\/static\\/loader\\.min)\\.js|\\.sophi\\.io\\/)"
+    },
+    "suomensotilas.fi": {
+      "blockRegex": "\\/suomensotilas\\.fi\\/wp-content\\/plugins\\/epflpw\\/js\\/pw\\.js"
+    },
+    "superdeporte.es": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "syracuse.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|reader\\.(.+\\.)?syracuse\\.com\\/pugpig-websmartbanner\\.js)"
+    },
+    "tampabay.com": {
+      "blockRegex": "\\.sophi\\.io\\/"
+    },
+    "technologyreview.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.mjs)"
+    },
+    "telegraph.co.uk": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.telegraph\\.co\\.uk\\/martech\\/js\\/)"
+    },
+    "texasmonthly.com": {
+      "blockRegex": "\\.texasmonthly\\.com\\/script\\.js"
+    },
+    "theadvocate.com": {
+      "blockRegex": "(\\.theadvocate\\.com\\/(script|.+\\/tncms\\/api\\/access\\..+)\\.js|\\.townnews\\.com\\/.+\\/engage\\.min\\.js)"
+    },
+    "theadvocate.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "theage.com.au": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "theartnewspaper.com": {
+      "blockRegex": "\\.theartnewspaper\\.com\\/_next\\/static\\/chunks\\/pages\\/access-allowed-.+\\.js"
+    },
+    "theatlantic.com": {
+      "blockRegex": "\\.theatlantic\\.com\\/zephr\\/"
+    },
+    "thebaffler.com": {
+      "blockRegex": "\\/blink\\.net\\/.+\\/blink-sdk\\.js"
+    },
+    "thebanner.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.thebaltimorebanner\\.com\\/script\\.js)"
+    },
+    "theblaze.com": {
+      "blockRegex": "\\.theblaze\\.com\\/r\\/engagement_static\\/v1\\/web\\.js"
+    },
+    "thebookseller.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "thebulletin.org": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "thecourier.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "thecritic.co.uk": {
+      "blockRegex": "\\.hadrianpaywall\\.com\\/"
+    },
+    "thecut.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "thedailybeast.com": {
+      "blockRegex": "\\.thedailybeast\\.com\\/zephr\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "theepochtimes.com": {
+      "blockRegex": "\\.(theepochtimes|epochbase)\\.com\\/(rules\\/get|api\\/rule\\/)"
+    },
+    "theglobeandmail.com": {
+      "blockRegex": "(\\.sophi\\.io\\/|\\.theglobeandmail\\.com\\/zephr\\/feature)"
+    },
+    "thehill.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "thehindu.com": {
+      "blockRegex": "(\\.cxense\\.com\\/|\\.piano\\.io\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "thehindubusinessline.com": {
+      "blockRegex": "(\\.tinypass\\.com\\/|\\.ampproject\\.org\\/v0\\/amp-subscriptions-.+\\.js)"
+    },
+    "thelawyer.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "thelogic.co": {
+      "blockRegex": "(\\.piano\\.io\\/xbuilder\\/experience\\/execute|\\.cxense\\.com\\/)"
+    },
+    "themarker.com": {
+      "userAgent": "Mozilla/5.0 (Linux; Android 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36 haaretz/5.0.49",
+      "headers": {
+        "ismobileapp": "true",
+        "platform": "app",
+        "renderingkind": "opened"
+      }
+    },
+    "themarket.ch": {
+      "blockRegex": "(\\.piano\\.io\\/|tms\\.danzz\\.ch\\/scripts\\/t\\.min\\.js)"
+    },
+    "thenation.com": {
+      "blockRegex": "(\\.thenation\\.com\\/wp-content\\/themes\\/.+\\/js\\/paywall\\/main\\.js|\\.ampproject\\.org\\/v0\\/amp-access-.+\\.js)"
+    },
+    "thenewatlantis.com": {
+      "blockRegex": "\\.thenewatlantis\\.com\\/.+\\/thenewatlantis\\/js\\/(gate|donate)\\.js"
+    },
+    "thenewworld.co.uk": {
+      "blockRegex": "cdn\\.tinypass\\.com\\/"
+    },
+    "thepeterboroughexaminer.com": {
+      "blockRegex": "\\.thepeterboroughexaminer\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "theprovince.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "therecord.com": {
+      "blockRegex": "\\.therecord\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "thesaturdaypaper.com.au": {
+      "blockRegex": "\\.thesaturdaypaper\\.com\\.au\\/api\\/tinypass\\.min\\.js"
+    },
+    "thescottishsun.co.uk": {
+      "blockRegex": "\\.thescottishsun\\.co\\.uk\\/zephr\\/feature"
+    },
+    "thespec.com": {
+      "blockRegex": "\\.thespec\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "thestar.com": {
+      "blockRegex": "\\.thestar\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "thestate.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "thesun.co.uk": {
+      "blockRegex": "\\.thesun\\.co\\.uk\\/zephr\\/feature"
+    },
+    "thesun.ie": {
+      "blockRegex": "\\.thesun\\.ie\\/zephr\\/feature"
+    },
+    "theverge.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "thisismoney.co.uk": {
+      "blockRegex": "\\.thisismoney\\.co\\.uk\\/zephr\\/feature"
+    },
+    "thueringer-allgemeine.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "timeslive.co.za": {
+      "blockRegex": "\\.arc-cdn\\.net\\/arc\\/subs\\/p\\.min\\.js"
+    },
+    "timesunion.com": {
+      "blockRegex": "(\\.timesunion\\.com\\/script\\.js|\\.ensighten\\.com\\/|js\\.matheranalytics\\.com\\/)"
+    },
+    "tirebusiness.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.tirebusiness\\.com\\/script\\.js)"
+    },
+    "tlz.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "tokyo-np.co.jp": {
+      "blockRegex": "\\.tokyo-np\\.co\\.jp\\/tokyo-np\\/js\\/comment\\/comment_scroll_list\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "torontosun.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "towardsdatascience.com": {
+      "blockRegex": "\\/towardsdatascience\\.com\\/assets\\/entry\\.client-.+\\.js"
+    },
+    "townandcountrymag.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "trailrunnermag.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "tri-cityherald.com": {
+      "blockRegex": "(\\.amplitude\\.com\\/|\\.mcclatchy\\.com\\/mcc-paywall\\.js|\\.ampproject\\.org\\/v0\\/amp-(access|subscriptions)-.+\\.js)"
+    },
+    "triathlete.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "trouw.nl": {
+      "blockRegex": "(\\.trouw\\.nl\\/temptation\\/resolve|temptation\\.trouw\\.nl\\/temptation\\.js)"
+    },
+    "tucson.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "tulsaworld.com": {
+      "blockRegex": "\\.com\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "twincities.com": {
+      "blockRegex": "(\\.com\\/(script|.+\\/loader\\.min)\\.js|\\.tinypass\\.com\\/)"
+    },
+    "unherd.com": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "uol.com.br": {
+      "urlPattern": "\\.folha\\.uol\\.com\\.br\\/",
+      "blockRegex": "(paywall\\.folha\\.uol\\.com\\.br\\/|\\.tinypass\\.com\\/|\\.poool\\.fr\\/|\\/piaui\\.uol\\.com\\.br\\/static\\/js\\/amdb_utils\\.min\\.js)",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "usinenouvelle.com": {
+      "blockRegex": "\\.poool\\.fr\\/"
+    },
+    "utech-polyurethane.com": {
+      "blockRegex": "(js\\.pelcro\\.com\\/|\\.sophi\\.io\\/|\\.utech-polyurethane\\.com\\/script\\.js)"
+    },
+    "valeursactuelles.com": {
+      "blockRegex": "\\.qiota\\.com\\/"
+    },
+    "vancouversun.com": {
+      "blockRegex": "\\.q0losid\\.com\\/prod\\/pni\\/loader\\.min\\.js"
+    },
+    "vanityfair.com": {
+      "blockRegex": "www\\.vanityfair\\.com\\/[-\\w]+$"
+    },
+    "vanityfair.it": {
+      "blockRegex": "\\.vanityfair\\.it\\/[-\\w]+$"
+    },
+    "variety.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "varmatin.com": {
+      "blockRegex": "(\\.qiota\\.com\\/|\\.nicematin\\.com\\/build\\/js\\/viewpay\\..+\\.js)"
+    },
+    "vegetariantimes.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "vibilagare.se": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "vn.at": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "vogue.co.uk": {
+      "blockRegex": "www\\.vogue\\.co\\.uk\\/[-\\w]+$"
+    },
+    "vogue.com": {
+      "blockRegex": "www\\.vogue\\.com\\/[-\\w]+$"
+    },
+    "volksfreund.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "volkskrant.nl": {
+      "blockRegex": "(\\.volkskrant\\.nl\\/temptation\\/resolve|temptation\\.volkskrant\\.nl\\/temptation\\.js)"
+    },
+    "vox.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "vulture.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "washingtonexaminer.com": {
+      "blockRegex": "\\.zephr\\.com\\/zephr-browser\\/"
+    },
+    "washingtonpost.com": {
+      "blockRegex": "\\.washingtonpost\\.com\\/.+\\/tetro-client\\/",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "watoday.com.au": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "waz.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "weekendavisen.dk": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "wellandtribune.ca": {
+      "blockRegex": "\\.wellandtribune\\.ca\\/.+\\/tncms\\/api\\/access\\..+\\.js"
+    },
+    "welt.de": {
+      "blockRegex": "\\.welt\\.de\\/pss-chords-.+\\.js"
+    },
+    "weltkunst.de": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "weser-kurier.de": {
+      "blockRegex": "\\.weser-kurier\\.de\\/assets\\/.+\\/wk-bundle\\.min\\.js"
+    },
+    "westernadvocate.com.au": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "wiesbadener-kurier.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "winnipegfreepress.com": {
+      "blockRegex": "(\\.winnipegfreepress\\.com\\/(api\\/v\\d\\/auth\\/identify|.+\\/gdpr\\.js)|\\.cxense\\.com\\/)"
+    },
+    "wired.com": {
+      "blockRegex": "www\\.wired\\.com\\/[-\\w]+$"
+    },
+    "wiwo.de": {
+      "blockRegex": "\\.wiwo\\.de\\/frontend\\/chunk-4FPQLM6C\\.js",
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "womenshealth.de": {
+      "blockRegex": "\\.womenshealth\\.de\\/thenewsbar\\/config\\/"
+    },
+    "womenshealthmag.com": {
+      "blockRegex": "(\\.com\\/_assets\\/jam\\/|\\.ensighten\\.com\\/.+\\/Bootstrap\\.js)"
+    },
+    "womensrunning.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "wonderzine.com": {
+      "userAgent": "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+    },
+    "worldview.ranenetwork.com": {
+      "userAgent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+      "referer": "https://www.google.com/",
+      "xForwardedFor": "66.249.66.1"
+    },
+    "wp.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "wr.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    },
+    "wsj.com": {
+      "referer": "https://www.drudgereport.com/"
+    },
+    "wwd.com": {
+      "blockRegex": "\\.com\\/api\\/tinypass\\.min\\.js"
+    },
+    "wyborcza.biz": {
+      "xForwardedForMode": "private_lan"
+    },
+    "wyborcza.pl": {
+      "xForwardedForMode": "private_lan"
+    },
+    "wysokieobcasy.pl": {
+      "xForwardedForMode": "private_lan"
+    },
+    "yogajournal.com": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "yorkshirepost.co.uk": {
+      "blockRegex": "\\.tinypass\\.com\\/"
+    },
+    "zeit.de": {
+      "blockRegex": "\\.piano\\.io\\/"
+    }
+  }
+}

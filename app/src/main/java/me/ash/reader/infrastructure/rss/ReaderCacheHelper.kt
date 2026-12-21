@@ -21,16 +21,14 @@ constructor(
     private val rssHelper: RssHelper,
     private val accountService: AccountService,
 ) {
-    private val cacheDir = context.cacheDir.resolve("readability")
-    private val md = MessageDigest.getInstance("SHA-256")
+    private val cacheDir = context.cacheDir.resolve("readability_v3")
 
     private val currentCacheDir: File
         get() = cacheDir.resolve(accountService.getCurrentAccountId().toString())
 
     @OptIn(ExperimentalStdlibApi::class)
     private fun getFileNameFor(articleId: String): String {
-        val bytes = articleId.toByteArray()
-        val digest = md.digest(bytes)
+        val digest = MessageDigest.getInstance("SHA-256").digest(articleId.toByteArray())
         return digest.toHexString() + ".html"
     }
 
@@ -60,11 +58,19 @@ constructor(
         }
     }
 
-    private suspend fun fetchFullContentInternal(article: Article): Result<String> {
+    private suspend fun fetchFullContentInternal(
+        article: Article,
+        allowRenderedFallback: Boolean = true,
+    ): Result<String> {
         return withContext(ioDispatcher) {
             runCatching {
-                val fullContent = rssHelper.parseFullContent(article.link, article.title)
-                if (fullContent.isNotBlank()) {
+                val fullContent =
+                    rssHelper.parseFullContent(article.link, article.title, allowRenderedFallback)
+                val isUsable =
+                    fullContent.isNotBlank() &&
+                        (allowRenderedFallback ||
+                            fullContentTextLength(fullContent) >= MIN_FULL_CONTENT_TEXT_LENGTH)
+                if (isUsable) {
                     writeContentToCache(fullContent, article.id)
                     fullContent
                 } else return@withContext Result.failure(Exception())
@@ -88,11 +94,11 @@ constructor(
             val file = currentCacheDir.resolve(getFileNameFor(article.id))
             try {
                 if (!file.exists()) {
-                    return@withContext fetchFullContentInternal(article)
-                        .fold(onFailure = { false }, onSuccess = { true })
-                } else {
-                    return@withContext true
+                    // Prefetch is best-effort: pages that need a browser-rendered fallback are
+                    // left for on-demand loading when the article is opened.
+                    fetchFullContentInternal(article, allowRenderedFallback = false)
                 }
+                true
             } catch (_: SecurityException) {
                 return@withContext false
             }

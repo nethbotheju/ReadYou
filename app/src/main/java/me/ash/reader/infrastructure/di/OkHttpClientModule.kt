@@ -62,7 +62,7 @@ object OkHttpClientModule {
         context = context,
         cacheDirectory = context.cacheDir.resolve("http")
     ).newBuilder()
-        .addNetworkInterceptor(UserAgentInterceptor)
+        .addInterceptor(UserAgentInterceptor)
         .build()
 }
 
@@ -165,11 +165,12 @@ fun OkHttpClient.Builder.setupSsl(
 object UserAgentInterceptor : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        if (request.header("User-Agent") != null) {
+            return chain.proceed(request)
+        }
         return chain.proceed(
-            chain.request()
-                .newBuilder()
-                .header("User-Agent", USER_AGENT_STRING)
-                .build()
+            request.newBuilder().header("User-Agent", USER_AGENT_STRING).build()
         )
     }
 }

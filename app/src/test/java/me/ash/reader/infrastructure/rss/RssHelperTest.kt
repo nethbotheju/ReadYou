@@ -50,6 +50,15 @@ class RssHelperTest {
     @Mock
     private lateinit var mockOkHttpClient: OkHttpClient
 
+    @Mock
+    private lateinit var mockSiteRuleRepository: SiteRuleRepository
+
+    @Mock
+    private lateinit var mockRenderedPageFetcher: RenderedPageFetcher
+
+    @Mock
+    private lateinit var mockGoogleNewsLinkResolver: GoogleNewsLinkResolver
+
     private lateinit var rssHelper: RssHelper
 
     @Before
@@ -57,7 +66,10 @@ class RssHelperTest {
         mockContext = mock<Context> { }
         mockIODispatcher = mock<CoroutineDispatcher> {}
         mockOkHttpClient = mock<OkHttpClient> {}
-        rssHelper = RssHelper(mockContext, mockIODispatcher, mockOkHttpClient)
+        mockSiteRuleRepository = mock<SiteRuleRepository> {}
+        mockRenderedPageFetcher = mock<RenderedPageFetcher> {}
+        mockGoogleNewsLinkResolver = mock<GoogleNewsLinkResolver> {}
+        rssHelper = RssHelper(mockContext, mockIODispatcher, mockOkHttpClient, mockSiteRuleRepository, mockRenderedPageFetcher, mockGoogleNewsLinkResolver)
     }
 
     @Test

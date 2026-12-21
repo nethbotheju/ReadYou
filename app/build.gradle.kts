@@ -23,6 +23,7 @@ fun fetchGitCommitHash(): String {
 }
 
 val gitCommitHash = fetchGitCommitHash()
+val nightlyBuildNumber = (project.findProperty("nightlyBuildNumber") as? String)?.toIntOrNull() ?: 0
 val keyProps = Properties()
 val releaseKeyPropsFile: File = rootProject.file("signature/keystore_release.properties")
 val debugKeyPropsFile: File = rootProject.file("signature/keystore.properties")
@@ -39,7 +40,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "me.ash.reader"
+        applicationId = "io.github.nethbotheju.readyou"
         minSdk = 26
         targetSdk = 34
         versionCode = 47
@@ -70,6 +71,13 @@ android {
             dimension = "channel"
             applicationIdSuffix = ".google.play"
         }
+        create("nightly") {
+            dimension = "channel"
+            applicationIdSuffix = ".nightly"
+            versionNameSuffix =
+                if (nightlyBuildNumber > 0) "-nightly.$nightlyBuildNumber" else "-nightly"
+            versionCode = 100000 + nightlyBuildNumber
+        }
     }
     signingConfigs {
         create("release") {
@@ -93,9 +101,10 @@ android {
         all { signingConfig = signingConfigs.getByName("release") }
     }
     applicationVariants.all {
+        val variantVersionName = versionName
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "ReadYou-${defaultConfig.versionName}-${gitCommitHash}.apk"
+                "ReadYou-${variantVersionName}-${gitCommitHash}.apk"
         }
     }
     kotlinOptions {
@@ -114,6 +123,7 @@ android {
     androidResources { generateLocaleConfig = true }
     composeCompiler { featureFlags = setOf(ComposeFeatureFlag.PausableComposition) }
     namespace = "me.ash.reader"
+    sourceSets["androidTest"].assets.srcDir("$projectDir/schemas")
 }
 
 aboutLibraries { excludeFields = arrayOf("generated") }
@@ -202,7 +212,9 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
+    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.junit.ext)
+    androidTestImplementation(libs.room.testing)
     androidTestImplementation(libs.espresso)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.junit.jupiter)

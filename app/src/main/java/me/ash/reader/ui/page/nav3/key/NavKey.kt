@@ -24,6 +24,9 @@ sealed interface Route : NavKey {
     // Settings
     @Serializable data object Settings : Route
 
+    // AI
+    @Serializable data object Ai : Route
+
     // Accounts
     @Serializable data object Accounts : Route
 
