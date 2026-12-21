@@ -91,7 +91,7 @@ Upstream builds are distributed through [ReadYouApp/ReadYou](https://github.com/
 
 Nightly builds are published automatically when the `nightly` branch is updated. Each run replaces the rolling pre-release tagged `nightly` with the latest `ReadYou-Nightly.apk`.
 
-You can download it from the [Nightly release](https://github.com/nethbotheju/ReadYou/releases/tag/nightly) or let **Read You Nightly** update itself in-app. Latest commit builds are also available as workflow artifacts from [Build Commit](https://github.com/nethbotheju/ReadYou/actions/workflows/build_commit.yaml).
+You can download it from the [Nightly release](https://github.com/nethbotheju/ReadYou/releases/tag/nightly) or let **Read You Nightly** update itself in-app. Workflow runs are visible on the [Actions page](https://github.com/nethbotheju/ReadYou/actions).
 
 **Remember to back up your data before trying Nightly builds in case of any issues.**
 
