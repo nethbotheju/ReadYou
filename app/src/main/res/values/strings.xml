@@ -101,6 +101,7 @@
     <string name="close">Close</string>
     <string name="get_new_updates">Get new updates</string>
     <string name="get_new_updates_desc">New version %1$s is available</string>
+    <string name="get_new_nightly_updates_desc">New nightly build is available</string>
     <string name="in_coding">In progress</string>
     <string name="coming_soon">Coming soon</string>
     <string name="ai">AI</string>
@@ -200,12 +201,14 @@
     <string name="reading_page">Reading page</string>
     <string name="sponsor">Sponsor</string>
     <string name="open_source_licenses">Open source licenses</string>
-    <string name="github_link" translatable="false">https://github.com/ReadYouApp/ReadYou</string>
+    <string name="github_link" translatable="false">https://github.com/nethbotheju/ReadYou</string>
     <string name="telegram_link" translatable="false">https://t.me/ReadYouApp</string>
     <string name="wiki_link" translatable="false">https://github.com/ReadYouApp/ReadYou/wiki/Getting-Started</string>
-    <string name="update_link">https://api.github.com/repos/ReadYouApp/ReadYou/releases/latest</string>
+    <string name="update_link">https://api.github.com/repos/nethbotheju/ReadYou/releases/latest</string>
+    <string name="nightly_update_link" translatable="false">https://api.github.com/repos/nethbotheju/ReadYou/releases/tags/nightly</string>
     <string name="change_log">Changelog</string>
     <string name="update">Update</string>
+    <string name="install_apk">Install</string>
     <string name="skip_this_version">Skip this version</string>
     <string name="checking_updates">Checking for updates…</string>
     <string name="is_latest_version">This is the latest version of the app</string>

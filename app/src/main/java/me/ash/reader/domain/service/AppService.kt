@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.withContext
@@ -17,7 +18,9 @@ import me.ash.reader.infrastructure.net.downloadToFileWithProgress
 import me.ash.reader.infrastructure.preference.*
 import me.ash.reader.infrastructure.preference.NewVersionSizePreference.formatSize
 import me.ash.reader.ui.ext.getCurrentVersion
+import java.time.Instant
 import me.ash.reader.ui.ext.getLatestApk
+import me.ash.reader.ui.ext.isNightly
 import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.ext.skipVersionNumber
 import javax.inject.Inject
@@ -34,7 +37,12 @@ class AppService @Inject constructor(
 
     suspend fun checkUpdate(showToast: Boolean = true): Boolean? = withContext(ioDispatcher) {
         try {
-            val response = networkDataSource.getReleaseLatest(context.getString(R.string.update_link))
+            val nightly = isNightly
+            val url =
+                context.getString(
+                    if (nightly) R.string.nightly_update_link else R.string.update_link
+                )
+            val response = networkDataSource.getReleaseLatest(url)
             when {
                 response.code() == 403 -> {
                     withContext(mainDispatcher) {
@@ -50,19 +58,31 @@ class AppService @Inject constructor(
                     return@withContext null
                 }
             }
-            val skipVersion = context.skipVersionNumber.toVersion()
-            val currentVersion = context.getCurrentVersion()
             val latest = response.body()!!
-            val latestVersion = latest.tag_name.toVersion()
-//            val latestVersion = "1.0.0".toVersion()
-            val latestLog = latest.body ?: ""
-            val latestPublishDate = latest.published_at ?: latest.created_at ?: ""
-            val latestSize = latest.assets?.first()?.size ?: 0
-            val latestDownloadUrl = latest.assets?.first()?.browser_download_url ?: ""
-
-            Log.i("RLog", "current version $currentVersion")
-            if (latestVersion.whetherNeedUpdate(currentVersion, skipVersion)) {
-                Log.i("RLog", "new version $latestVersion")
+            val updateAvailable =
+                if (nightly) {
+                    val publishedAt = parseTimestamp(latest.published_at ?: latest.created_at)
+                    val installedAt =
+                        context.packageManager
+                            .getPackageInfo(context.packageName, 0)
+                            .lastUpdateTime
+                    publishedAt != null && publishedAt > installedAt
+                } else {
+                    val skipVersion = context.skipVersionNumber.toVersion()
+                    val currentVersion = context.getCurrentVersion()
+                    val latestVersion = latest.tag_name.toVersion()
+                    latestVersion.whetherNeedUpdate(currentVersion, skipVersion)
+                }
+            if (updateAvailable) {
+                val latestLog = latest.body ?: ""
+                val latestPublishDate = latest.published_at ?: latest.created_at ?: ""
+                val asset =
+                    latest.assets?.firstOrNull { it.name?.endsWith(".apk", ignoreCase = true) == true }
+                        ?: latest.assets?.firstOrNull()
+                val latestSize = asset?.size ?: 0
+                val latestDownloadUrl = asset?.browser_download_url ?: ""
+                val latestVersion =
+                    if (nightly) context.getCurrentVersion() else latest.tag_name.toVersion()
                 NewVersionNumberPreference.put(context, this, latestVersion.toString())
                 NewVersionLogPreference.put(context, this, latestLog)
                 NewVersionPublishDatePreference.put(context, this, latestPublishDate)
@@ -70,6 +90,7 @@ class AppService @Inject constructor(
                 NewVersionDownloadUrlPreference.put(context, this, latestDownloadUrl)
                 true
             } else {
+                if (nightly) clearUpdateInfo(this)
                 false
             }
         } catch (e: Exception) {
@@ -80,6 +101,17 @@ class AppService @Inject constructor(
             }
             null
         }
+    }
+
+    private fun parseTimestamp(value: String?): Long? =
+        value?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
+
+    private fun clearUpdateInfo(scope: CoroutineScope) {
+        NewVersionNumberPreference.put(context, scope, "")
+        NewVersionLogPreference.put(context, scope, "")
+        NewVersionPublishDatePreference.put(context, scope, "")
+        NewVersionSizePreference.put(context, scope, "")
+        NewVersionDownloadUrlPreference.put(context, scope, "")
     }
 
     suspend fun downloadFile(url: String): Flow<Download> =

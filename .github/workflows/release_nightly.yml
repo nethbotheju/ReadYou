@@ -1,0 +1,39 @@
+name: "Release Nightly"
+on:
+  push:
+    branches: [nightly]
+  workflow_dispatch:
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5 # v3.1.0
+
+      - name: Build nightly APK
+        run: ./gradlew assembleNightlyRelease -PnightlyBuildNumber=${{ github.run_number }} --max-workers=2
+
+      - name: Publish nightly pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/nightly/release -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" ReadYou-Nightly.apk
+          gh release delete nightly --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create nightly ReadYou-Nightly.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Read You Nightly" \
+            --notes "Nightly build #$RUN_NUMBER from \`$GITHUB_SHA\` on branch \`nightly\`."
