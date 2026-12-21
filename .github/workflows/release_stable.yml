@@ -33,7 +33,9 @@ jobs:
           fi
 
       - name: Build stable APK
-        run: ./gradlew assembleGithubRelease --max-workers=2
+        run: |
+          ./gradlew assembleGithubRelease --max-workers=2 \
+            || ./gradlew assembleGithubRelease --max-workers=2
 
       - name: Publish stable release
         env:
