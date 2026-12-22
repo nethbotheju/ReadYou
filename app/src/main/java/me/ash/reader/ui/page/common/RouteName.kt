@@ -13,6 +13,7 @@ object RouteName {
     // Settings
     const val SETTINGS = "settings"
     const val AI = "ai"
+    const val TTS = "tts"
 
     // Accounts
     const val ACCOUNTS = "accounts"

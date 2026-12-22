@@ -58,7 +58,24 @@ This fork builds on upstream Read You with:
 - Hidden WebView fallback to render full articles when plain HTTP retrieval fails, with ad and boilerplate cleanup
 - Daily AI digest powered by Gemini or OpenCode Go, using your own API key stored encrypted on-device
 - Digest summaries grouped by your feed groups, with article links that jump back into the reader
+- Text-to-speech settings with engine and voice selection, speed/pitch controls, preview, and long-article playback controls
+- Error and retry state when full-content fetching fails on the reading page
 - Two release channels — stable **Read You** and **Read You Nightly** — with in-app update checks and APK installation
+
+## Text to speech
+
+**Read aloud** uses Android's system text-to-speech framework. This fork does not bundle a speech engine or voice models; install an open-source TTS engine app, download a voice inside that app, then select it in **Settings → Text to speech**.
+
+Recommended open-source engines:
+
+- [SherpaTTS](https://f-droid.org/en/packages/org.woheller69.ttsengine) — Piper and Coqui neural voices with a built-in model downloader (F-Droid / GitHub)
+- [VoxSherpa TTS](https://github.com/CodeBySonu95/VoxSherpa-TTS) — Kokoro-82M and Piper voices with system-wide TTS mode (Android 11+, ARM64)
+- [Marmalade TTS](https://f-droid.org/packages/app.marmalade.tts) — offline neural voices
+- [RHVoice](https://f-droid.org/packages/com.github.olga_yakovleva.rhvoice.android) — compact multilingual voices
+- [eSpeak NG](https://f-droid.org/packages/com.reecedunn.espeak) — lightweight synthesis with 100+ languages
+- [More engines on F-Droid](https://f-droid.org/categories/text-to-speech)
+
+Choose the engine, voice, speed and pitch in **Settings → Text to speech**. Read You selects the installed engine and voice per app, so you do not need to change your system default TTS.
 
 ## Integration
 

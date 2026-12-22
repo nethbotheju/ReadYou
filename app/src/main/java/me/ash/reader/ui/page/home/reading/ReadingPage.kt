@@ -324,24 +324,37 @@ fun ReadingPage(
                         onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
                         onReadAloud = {
                             val text = readableContent ?: return@BottomBar
-                            viewModel.textToSpeechManager.readHtml(text)
+                            viewModel.textToSpeechManager.readHtml(text, readerState.title)
                         },
                         ttsButton = {
                             TtsButton(
                                 onClick = {
                                     when (it) {
                                         TextToSpeechManager.State.Error -> {
-                                            context.showToast("TextToSpeech initialization failed")
+                                            context.showToast(context.getString(R.string.tts_error))
+                                            readableContent?.let { text ->
+                                                viewModel.textToSpeechManager.readHtml(
+                                                    text,
+                                                    readerState.title,
+                                                )
+                                            }
                                         }
 
                                         TextToSpeechManager.State.Idle -> {
                                             readableContent?.let {
-                                                viewModel.textToSpeechManager.readHtml(it)
+                                                viewModel.textToSpeechManager.readHtml(
+                                                    it,
+                                                    readerState.title,
+                                                )
                                             }
                                         }
 
                                         is TextToSpeechManager.State.Reading -> {
-                                            viewModel.textToSpeechManager.stop()
+                                            viewModel.textToSpeechManager.pause()
+                                        }
+
+                                        is TextToSpeechManager.State.Paused -> {
+                                            viewModel.textToSpeechManager.resume()
                                         }
 
                                         TextToSpeechManager.State.Preparing -> {
@@ -349,6 +362,7 @@ fun ReadingPage(
                                         }
                                     }
                                 },
+                                onStop = { viewModel.textToSpeechManager.stop() },
                                 state =
                                     viewModel.textToSpeechManager.stateFlow.collectAsStateValue(),
                             )

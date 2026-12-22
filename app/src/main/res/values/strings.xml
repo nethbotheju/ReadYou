@@ -396,6 +396,56 @@
     <string name="native_component">Native component</string>
     <string name="content_renderer">Content renderer</string>
     <string name="read_aloud">Read aloud</string>
+    <string name="tts">Text to speech</string>
+    <string name="tts_desc">Engine, voice and reading speed</string>
+    <string name="tts_section_engine">Engine and voice</string>
+    <string name="tts_engine">Engine</string>
+    <string name="tts_system_default_engine">System default</string>
+    <string name="tts_engine_dialog_title">Choose TTS engine</string>
+    <string name="tts_voice">Voice</string>
+    <string name="tts_system_default_voice">System default voice</string>
+    <string name="tts_voice_dialog_title">Choose voice</string>
+    <string name="tts_voice_network">Network</string>
+    <string name="tts_voice_offline">Offline</string>
+    <string name="tts_loading_engines">Loading engines…</string>
+    <string name="tts_loading_voices">Loading voices…</string>
+    <string name="tts_no_engines">No TTS engines found. Install a TTS engine app to use Read aloud.</string>
+    <string name="tts_no_voices">No voices available. Open the engine app to download a voice, then refresh.</string>
+    <string name="tts_section_playback">Playback</string>
+    <string name="tts_speed">Speed</string>
+    <string name="tts_speed_desc">How fast the text is read</string>
+    <string name="tts_pitch">Pitch</string>
+    <string name="tts_pitch_desc">Lower or higher voice tone</string>
+    <string name="tts_preview">Preview voice</string>
+    <string name="tts_preview_desc">Hear a sample with the current settings</string>
+    <string name="tts_preview_playing">Playing preview… tap to stop</string>
+    <string name="tts_preview_failed">Preview failed. Check the selected engine and voice.</string>
+    <string name="tts_preview_sample">This is a preview of how your chosen voice will read articles in Read You.</string>
+    <string name="tts_open_system_settings">System TTS settings</string>
+    <string name="tts_open_system_settings_desc">Manage engines, languages and downloaded voice data</string>
+    <string name="tts_system_settings_missing">TTS settings screen not found.</string>
+    <string name="tts_recommended_engines">Recommended open-source engines</string>
+    <string name="tts_recommended_engines_desc">Install an engine app, download a voice inside it, then select it here. Read You does not bundle speech models.</string>
+    <string name="tts_engine_sherpa_title" translatable="false">SherpaTTS</string>
+    <string name="tts_engine_sherpa_desc">Piper and Coqui neural voices · F-Droid / GitHub</string>
+    <string name="tts_engine_voxsherpa_title" translatable="false">VoxSherpa TTS</string>
+    <string name="tts_engine_voxsherpa_desc">Kokoro-82M and Piper voices · GitHub (Android 11+, ARM64)</string>
+    <string name="tts_engine_marmalade_title" translatable="false">Marmalade TTS</string>
+    <string name="tts_engine_marmalade_desc">Offline neural voices · F-Droid</string>
+    <string name="tts_engine_rhvoice_title" translatable="false">RHVoice</string>
+    <string name="tts_engine_rhvoice_desc">Compact multilingual voices · F-Droid</string>
+    <string name="tts_engine_espeak_title" translatable="false">eSpeak NG</string>
+    <string name="tts_engine_espeak_desc">Lightweight, 100+ languages · F-Droid</string>
+    <string name="tts_more_engines">More engines on F-Droid</string>
+    <string name="tts_more_engines_desc">Browse the Text-to-Speech category</string>
+    <string name="tts_error">Text to speech failed. Check the selected engine in Settings → Text to speech.</string>
+    <string name="tts_notification_channel_name">Read aloud</string>
+    <string name="tts_notification_reading">Reading aloud</string>
+    <string name="tts_notification_paused">Paused</string>
+    <string name="tts_notification_preparing">Preparing…</string>
+    <string name="tts_pause">Pause</string>
+    <string name="tts_resume">Resume</string>
+    <string name="tts_stop">Stop</string>
     <string name="only_available_on_webview">Only available when using the WebView content renderer</string>
     <string name="about">About</string>
     <string name="mark_as_read_on_scroll">Mark as read on scroll</string>
