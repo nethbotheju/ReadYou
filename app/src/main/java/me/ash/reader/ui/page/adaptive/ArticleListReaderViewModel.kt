@@ -353,6 +353,11 @@ constructor(
         }
     }
 
+    fun retryFullContent() {
+        _readerState.update { it.copy(content = ReaderState.Loading) }
+        renderFullContent()
+    }
+
     fun renderFullContent() {
         val fetchJob =
             viewModelScope.launch {
@@ -365,7 +370,13 @@ constructor(
                     }
                     .onFailure { th ->
                         _readerState.update {
-                            it.copy(content = ReaderState.Error(th.message.toString()))
+                            it.copy(
+                                content =
+                                    ReaderState.Error(
+                                        th.message?.takeIf { message -> message.isNotBlank() }
+                                            .orEmpty()
+                                    )
+                            )
                         }
                     }
             }

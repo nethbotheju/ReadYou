@@ -82,6 +82,14 @@ fun ReadingPage(
 
     var currentImageData by remember { mutableStateOf(ImageData()) }
 
+    val currentContent = readerState.content
+    val readableContent =
+        when (currentContent) {
+            is ReaderState.FullContent -> currentContent.content
+            is ReaderState.Description -> currentContent.content
+            else -> null
+        }
+
     val isShowToolBar =
         if (LocalReadingAutoHideToolbar.current.value) {
             readerState.articleId != null && !isReaderScrollingDown
@@ -261,6 +269,17 @@ fun ReadingPage(
                                             link = link,
                                             publishedDate = publishedDate,
                                             isLoading = content is ReaderState.Loading,
+                                            isError = content is ReaderState.Error,
+                                            errorMessage = (content as? ReaderState.Error)?.message,
+                                            onRetry = { viewModel.retryFullContent() },
+                                            onShowSummary =
+                                                if (
+                                                    !readingUiState.articleWithFeed?.article
+                                                        ?.rawDescription
+                                                        .isNullOrBlank()
+                                                ) {
+                                                    { viewModel.renderDescriptionContent() }
+                                                } else null,
                                             scrollState = scrollState,
                                             listState = listState,
                                             onImageClick = { imgUrl, altText ->
@@ -304,9 +323,8 @@ fun ReadingPage(
                         },
                         onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
                         onReadAloud = {
-                            viewModel.textToSpeechManager.readHtml(
-                                readerState.content.text ?: return@BottomBar
-                            )
+                            val text = readableContent ?: return@BottomBar
+                            viewModel.textToSpeechManager.readHtml(text)
                         },
                         ttsButton = {
                             TtsButton(
@@ -317,9 +335,9 @@ fun ReadingPage(
                                         }
 
                                         TextToSpeechManager.State.Idle -> {
-                                            viewModel.textToSpeechManager.readHtml(
-                                                readerState.content.text ?: ""
-                                            )
+                                            readableContent?.let {
+                                                viewModel.textToSpeechManager.readHtml(it)
+                                            }
                                         }
 
                                         is TextToSpeechManager.State.Reading -> {
