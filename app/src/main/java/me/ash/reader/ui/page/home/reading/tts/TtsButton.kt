@@ -5,7 +5,6 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Headphones
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -44,6 +45,7 @@ import me.ash.reader.ui.motion.sharedYAxisTransitionSlow
 fun TtsButton(
     modifier: Modifier = Modifier,
     onClick: (TextToSpeechManager.State) -> Unit,
+    onStop: () -> Unit = {},
     state: TextToSpeechManager.State
 ) {
     val context = LocalContext.current
@@ -51,32 +53,48 @@ fun TtsButton(
     val motionScheme = MaterialTheme.motionScheme
     AnimatedContent(
         targetState = state,
-        contentKey = { it is TextToSpeechManager.State.Reading },
+        contentKey = {
+            it is TextToSpeechManager.State.Reading || it is TextToSpeechManager.State.Paused
+        },
         transitionSpec = {
             sharedYAxisTransitionSlow(
-                direction = if (targetState is TextToSpeechManager.State.Reading) Direction.Forward else Direction.Backward,
+                direction = if (targetState is TextToSpeechManager.State.Reading || targetState is TextToSpeechManager.State.Paused) Direction.Forward else Direction.Backward,
                 motionScheme = motionScheme
             )
         }) { state ->
         when (state) {
-            is TextToSpeechManager.State.Reading -> {
+            is TextToSpeechManager.State.Reading,
+            is TextToSpeechManager.State.Paused -> {
+                val paused = state is TextToSpeechManager.State.Paused
+                val progress =
+                    when (state) {
+                        is TextToSpeechManager.State.Reading -> state.progress
+                        is TextToSpeechManager.State.Paused -> state.progress
+                        else -> 0f
+                    }
                 Box(
                     modifier = modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .clickable(onClick = {
-                            hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                            onClick(state)
-                        }),
+                        .combinedClickable(
+                            onClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onClick(state)
+                            },
+                            onLongClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onStop()
+                            },
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     TtsProgressIndicator(
-                        { state.progress },
+                        { progress },
                         modifier = Modifier
                     )
                     Icon(
-                        Icons.Rounded.Stop,
-                        null,
+                        if (paused) Icons.Rounded.PlayArrow else Icons.Rounded.Pause,
+                        stringResource(if (paused) R.string.tts_resume else R.string.tts_pause),
                         modifier = Modifier.size(14.dp),
                         tint = MaterialTheme.colorScheme.tertiary
                     )

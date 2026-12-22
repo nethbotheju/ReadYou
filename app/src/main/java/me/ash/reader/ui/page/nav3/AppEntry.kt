@@ -34,6 +34,7 @@ import me.ash.reader.ui.page.home.feeds.subscribe.SubscribeViewModel
 import me.ash.reader.ui.page.nav3.key.Route
 import me.ash.reader.ui.page.settings.SettingsPage
 import me.ash.reader.ui.page.settings.ai.AiSettingsPage
+import me.ash.reader.ui.page.settings.tts.TtsSettingsPage
 import me.ash.reader.ui.page.settings.accounts.AccountDetailsPage
 import me.ash.reader.ui.page.settings.accounts.AccountViewModel
 import me.ash.reader.ui.page.settings.accounts.AccountsPage
@@ -183,6 +184,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                                 onBack = onBack,
                                 navigateToAccounts = { backStack.add(Route.Accounts) },
                                 navigateToAi = { backStack.add(Route.Ai) },
+                                navigateToTts = { backStack.add(Route.Tts) },
                                 navigateToColorAndStyle = { backStack.add(Route.ColorAndStyle) },
                                 navigateToInteraction = { backStack.add(Route.Interaction) },
                                 navigateToLanguages = { backStack.add(Route.Languages) },
@@ -193,6 +195,7 @@ fun AppEntry(backStack: NavBackStack<NavKey>) {
                             )
                         }
                     Route.Ai -> NavEntry(key) { AiSettingsPage(onBack = onBack) }
+                    Route.Tts -> NavEntry(key) { TtsSettingsPage(onBack = onBack) }
                     Route.Accounts ->
                         NavEntry(key) {
                             AccountsPage(

@@ -281,6 +281,9 @@ constructor(
         get() = readingUiState.value.articleWithFeed?.feed
 
     fun initData(articleId: String, listIndex: Int? = null) {
+        if (_readerState.value.articleId != null && _readerState.value.articleId != articleId) {
+            textToSpeechManager.stop()
+        }
         viewModelScope.launch {
             val snapshotList = articleListUseCase.itemSnapshotList
 
@@ -353,6 +356,11 @@ constructor(
         }
     }
 
+    fun retryFullContent() {
+        _readerState.update { it.copy(content = ReaderState.Loading) }
+        renderFullContent()
+    }
+
     fun renderFullContent() {
         val fetchJob =
             viewModelScope.launch {
@@ -365,7 +373,13 @@ constructor(
                     }
                     .onFailure { th ->
                         _readerState.update {
-                            it.copy(content = ReaderState.Error(th.message.toString()))
+                            it.copy(
+                                content =
+                                    ReaderState.Error(
+                                        th.message?.takeIf { message -> message.isNotBlank() }
+                                            .orEmpty()
+                                    )
+                            )
                         }
                     }
             }

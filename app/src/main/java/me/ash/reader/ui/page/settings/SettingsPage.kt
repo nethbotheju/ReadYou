@@ -15,6 +15,7 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lightbulb
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.TipsAndUpdates
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.rounded.Close
@@ -52,6 +53,7 @@ fun SettingsPage(
     onBack: () -> Unit,
     navigateToAccounts: () -> Unit,
     navigateToAi: () -> Unit,
+    navigateToTts: () -> Unit,
     navigateToColorAndStyle: () -> Unit,
     navigateToInteraction: () -> Unit,
     navigateToLanguages: () -> Unit,
@@ -130,6 +132,14 @@ fun SettingsPage(
                         desc = stringResource(R.string.ai_desc),
                         icon = Icons.Outlined.AutoAwesome,
                         onClick = navigateToAi
+                    )
+                }
+                item {
+                    SelectableSettingGroupItem(
+                        title = stringResource(R.string.tts),
+                        desc = stringResource(R.string.tts_desc),
+                        icon = Icons.Outlined.RecordVoiceOver,
+                        onClick = navigateToTts
                     )
                 }
                 item {
