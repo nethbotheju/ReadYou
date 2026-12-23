@@ -1,17 +1,13 @@
 package me.ash.reader.ui.component
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Pause
@@ -43,47 +39,37 @@ fun TtsMiniPlayer(
     val isPreparing = state is TextToSpeechManager.State.Preparing
     val isReading = state is TextToSpeechManager.State.Reading
     val isPaused = state is TextToSpeechManager.State.Paused
-    val active = isPreparing || isReading || isPaused
+    if (!isPreparing && !isReading && !isPaused) return
     val progress =
         when (state) {
             is TextToSpeechManager.State.Reading -> state.progress
             is TextToSpeechManager.State.Paused -> state.progress
             else -> 0f
         }
-    val statusText =
-        when {
-            isPreparing -> stringResource(R.string.tts_notification_preparing)
-            isPaused -> stringResource(R.string.tts_notification_paused)
-            else -> stringResource(R.string.tts_notification_reading)
-        }
 
-    AnimatedVisibility(
-        visible = active,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
-        modifier = modifier,
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
     ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            tonalElevation = 2.dp,
-            shape = MaterialTheme.shapes.large,
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+        Column(modifier = Modifier.fillMaxWidth().statusBarsPadding()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier.size(48.dp),
+                    contentAlignment = Alignment.Center,
                 ) {
                     if (isPreparing) {
-                        Spacer(modifier = Modifier.size(40.dp))
                         CircularProgressIndicator(
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp,
                         )
-                        Spacer(modifier = Modifier.size(12.dp))
                     } else {
                         IconButton(
-                            modifier = Modifier.size(40.dp),
+                            modifier = Modifier.size(48.dp),
                             onClick = {
                                 if (isPaused) textToSpeechManager.resume()
                                 else if (isReading) textToSpeechManager.pause()
@@ -100,42 +86,36 @@ fun TtsMiniPlayer(
                             )
                         }
                     }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title?.takeIf { it.isNotBlank() }
-                                ?: stringResource(R.string.read_aloud),
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = statusText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
-                    IconButton(
-                        modifier = Modifier.size(40.dp),
-                        onClick = { textToSpeechManager.stop() },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.tts_stop),
-                        )
-                    }
                 }
-                if (isPreparing) {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth().height(2.dp),
-                    )
-                } else {
-                    LinearProgressIndicator(
-                        progress = { progress.coerceIn(0f, 1f) },
-                        modifier = Modifier.fillMaxWidth().height(2.dp),
+                Text(
+                    text = title.orEmpty(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+                )
+                IconButton(
+                    modifier = Modifier.size(48.dp),
+                    onClick = { textToSpeechManager.stop() },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(R.string.tts_stop),
                     )
                 }
+            }
+            if (isPreparing) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().height(2.dp),
+                )
+            } else {
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth().height(2.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.outlineVariant,
+                )
             }
         }
     }

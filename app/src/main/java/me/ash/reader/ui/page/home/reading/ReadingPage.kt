@@ -15,8 +15,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.ExperimentalMaterialApi
@@ -379,7 +378,7 @@ fun ReadingPage(
                                         }
 
                                         TextToSpeechManager.State.Preparing -> {
-                                            /* no-op */
+                                            viewModel.textToSpeechManager.stop()
                                         }
                                     }
                                 },
@@ -393,8 +392,7 @@ fun ReadingPage(
                     TtsMiniPlayer(
                         modifier =
                             Modifier.align(Alignment.TopCenter)
-                                .statusBarsPadding()
-                                .padding(top = 64.dp, start = 12.dp, end = 12.dp)
+                                .fillMaxWidth()
                                 .zIndex(2f),
                         textToSpeechManager = viewModel.textToSpeechManager,
                     )

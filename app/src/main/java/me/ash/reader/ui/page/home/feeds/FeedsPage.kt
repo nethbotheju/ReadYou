@@ -187,7 +187,13 @@ fun FeedsPage(
         topBarTonalElevation = topBarTonalElevation.value.dp,
         //        containerTonalElevation = groupListTonalElevation.value.dp,
         topBar = {
+            val ttsState = feedsViewModel.textToSpeechManager.stateFlow.collectAsStateValue()
+            val ttsActive =
+                ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Preparing ||
+                    ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Reading ||
+                    ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Paused
             Column {
+                TtsMiniPlayer(textToSpeechManager = feedsViewModel.textToSpeechManager)
                 TopAppBar(
                     modifier =
                         Modifier.clickable(
@@ -202,6 +208,8 @@ fun FeedsPage(
                             interactionSource = remember { MutableInteractionSource() },
                         ),
                     title = { FeedRefreshStatus(syncProgress) },
+                    windowInsets =
+                        if (ttsActive) WindowInsets(0.dp) else TopAppBarDefaults.windowInsets,
                     navigationIcon = {
                         FeedbackIconButton(
                             modifier = Modifier.size(20.dp),
@@ -232,7 +240,6 @@ fun FeedsPage(
                                 )
                         ),
                 )
-                TtsMiniPlayer(textToSpeechManager = feedsViewModel.textToSpeechManager)
             }
         },
         content = {

@@ -10,8 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.LocalBackgroundTextMeasurementExecutor
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -178,8 +177,7 @@ fun ArticleListReaderPage(
                             TtsMiniPlayer(
                                 modifier =
                                     Modifier.align(Alignment.TopCenter)
-                                        .statusBarsPadding()
-                                        .padding(top = 64.dp, start = 12.dp, end = 12.dp)
+                                        .fillMaxWidth()
                                         .zIndex(2f),
                                 textToSpeechManager = viewModel.textToSpeechManager,
                             )

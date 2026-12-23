@@ -33,6 +33,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import me.ash.reader.R
@@ -54,15 +56,43 @@ fun TtsButton(
     AnimatedContent(
         targetState = state,
         contentKey = {
-            it is TextToSpeechManager.State.Reading || it is TextToSpeechManager.State.Paused
+            it is TextToSpeechManager.State.Reading ||
+                it is TextToSpeechManager.State.Paused ||
+                it is TextToSpeechManager.State.Preparing
         },
         transitionSpec = {
             sharedYAxisTransitionSlow(
-                direction = if (targetState is TextToSpeechManager.State.Reading || targetState is TextToSpeechManager.State.Paused) Direction.Forward else Direction.Backward,
+                direction = if (targetState is TextToSpeechManager.State.Reading || targetState is TextToSpeechManager.State.Paused || targetState is TextToSpeechManager.State.Preparing) Direction.Forward else Direction.Backward,
                 motionScheme = motionScheme
             )
         }) { state ->
         when (state) {
+            TextToSpeechManager.State.Preparing -> {
+                val preparingDescription = stringResource(R.string.tts_notification_preparing)
+                Box(
+                    modifier = modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .combinedClickable(
+                            onClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onClick(state)
+                            },
+                            onLongClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                onStop()
+                            },
+                        )
+                        .semantics { contentDescription = preparingDescription },
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
+            }
+
             is TextToSpeechManager.State.Reading,
             is TextToSpeechManager.State.Paused -> {
                 val paused = state is TextToSpeechManager.State.Paused
