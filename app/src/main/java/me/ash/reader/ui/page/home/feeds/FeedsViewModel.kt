@@ -32,6 +32,7 @@ import me.ash.reader.domain.model.general.Filter
 import me.ash.reader.domain.service.AccountService
 import me.ash.reader.domain.service.RssService
 import me.ash.reader.infrastructure.android.AndroidStringsHelper
+import me.ash.reader.infrastructure.android.TextToSpeechManager
 import me.ash.reader.domain.data.DiffMapHolder
 import me.ash.reader.domain.data.FilterState
 import me.ash.reader.domain.data.FilterStateUseCase
@@ -62,6 +63,7 @@ class FeedsViewModel @Inject constructor(
     private val diffMapHolder: DiffMapHolder,
     private val filterStateUseCase: FilterStateUseCase,
     private val groupWithFeedsListUseCase: GroupWithFeedsListUseCase,
+    val textToSpeechManager: TextToSpeechManager,
 ) : ViewModel() {
 
     private val _feedsUiState =

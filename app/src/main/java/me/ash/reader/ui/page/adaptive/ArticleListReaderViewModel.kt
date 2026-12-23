@@ -281,9 +281,6 @@ constructor(
         get() = readingUiState.value.articleWithFeed?.feed
 
     fun initData(articleId: String, listIndex: Int? = null) {
-        if (_readerState.value.articleId != null && _readerState.value.articleId != articleId) {
-            textToSpeechManager.stop()
-        }
         viewModelScope.launch {
             val snapshotList = articleListUseCase.itemSnapshotList
 

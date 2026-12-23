@@ -10,6 +10,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.LocalBackgroundTextMeasurementExecutor
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -32,16 +34,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import java.util.concurrent.Executors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+import me.ash.reader.infrastructure.android.TextToSpeechManager
+import me.ash.reader.ui.component.TtsMiniPlayer
 import me.ash.reader.ui.component.reader.ExpandedContentWidth
 import me.ash.reader.ui.component.reader.LocalTextContentWidth
 import me.ash.reader.ui.component.reader.MediumContentWidth
+import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.page.home.flow.FlowPage
 import me.ash.reader.ui.page.home.reading.ReadingPage
 import timber.log.Timber
@@ -119,6 +126,16 @@ fun ArticleListReaderPage(
     val animatedContentWidth by animateDpAsState(contentWidth)
     val animatedListAlpha by animateFloatAsState(listAlpha)
 
+    val ttsState = viewModel.textToSpeechManager.stateFlow.collectAsStateValue()
+    val ttsOwnerId = viewModel.textToSpeechManager.sessionOwnerId.collectAsStateValue()
+    val ttsActive =
+        ttsState is TextToSpeechManager.State.Preparing ||
+            ttsState is TextToSpeechManager.State.Reading ||
+            ttsState is TextToSpeechManager.State.Paused
+    val detailExpanded =
+        navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] ==
+            PaneAdaptedValue.Expanded
+
     NavigableListDetailPaneScaffold(
         navigator = navigator,
         modifier = modifier,
@@ -157,6 +174,16 @@ fun ArticleListReaderPage(
                                 }
                             },
                         )
+                        if (!detailExpanded && ttsActive && ttsOwnerId != null) {
+                            TtsMiniPlayer(
+                                modifier =
+                                    Modifier.align(Alignment.TopCenter)
+                                        .statusBarsPadding()
+                                        .padding(top = 64.dp, start = 12.dp, end = 12.dp)
+                                        .zIndex(2f),
+                                textToSpeechManager = viewModel.textToSpeechManager,
+                            )
+                        }
                     }
                 }
             }

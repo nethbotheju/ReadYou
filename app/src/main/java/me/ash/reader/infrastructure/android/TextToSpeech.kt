@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.text.Html
 import android.view.textclassifier.TextClassificationManager
 import android.view.textclassifier.TextLanguage
 import androidx.annotation.RequiresApi
@@ -37,6 +36,8 @@ import me.ash.reader.R
 import me.ash.reader.domain.service.TtsSettingsRepository
 import me.ash.reader.domain.tts.KokoroTtsBackend
 import me.ash.reader.domain.tts.TtsEngine
+import me.ash.reader.domain.tts.TtsHtmlSegmenter
+import me.ash.reader.domain.tts.TtsSegment
 import me.ash.reader.domain.tts.TtsProvider
 import me.ash.reader.domain.tts.TtsSettings
 import me.ash.reader.domain.tts.TtsVoice
@@ -62,6 +63,9 @@ constructor(
 
     private val _sessionTitle = MutableStateFlow<String?>(null)
     val sessionTitle: StateFlow<String?> = _sessionTitle.asStateFlow()
+
+    private val _sessionOwnerId = MutableStateFlow<String?>(null)
+    val sessionOwnerId: StateFlow<String?> = _sessionOwnerId.asStateFlow()
 
     private val _previewState = MutableStateFlow<State>(State.Idle)
     val previewState: StateFlow<State> = _previewState.asStateFlow()
@@ -93,7 +97,7 @@ constructor(
     private var kokoroQueue: ArrayBlockingQueue<KokoroPacket>? = null
     @Volatile private var kokoroSessionToken = 0
     @Volatile private var kokoroPaused = false
-    private var kokoroChunks: List<String> = emptyList()
+    private var kokoroSegments: List<TtsSegment> = emptyList()
     private var kokoroCurrentChunk = 0
 
     private data class KokoroPacket(
@@ -160,9 +164,9 @@ constructor(
         }
     }
 
-    fun readHtml(htmlContent: String, title: String? = null) {
+    fun readHtml(htmlContent: String, title: String? = null, ownerId: String? = null) {
         if (isKokoroSelected()) {
-            readHtmlKokoro(htmlContent, title)
+            readHtmlKokoro(htmlContent, title, ownerId)
             return
         }
         val requestToken = ++readRequestToken
@@ -170,13 +174,14 @@ constructor(
             if (requestToken != readRequestToken) return@runOnMain
             cancelCurrentPlayback()
             _sessionTitle.value = title
+            _sessionOwnerId.value = ownerId
             _stateFlow.value = State.Preparing
         }
         coroutineScope.launch {
             val chunks =
                 withContext(Dispatchers.Default) {
-                    val plainText =
-                        Html.fromHtml(htmlContent, Html.FROM_HTML_MODE_LEGACY).toString()
+                    val segments = TtsHtmlSegmenter.segment(htmlContent)
+                    val plainText = TtsHtmlSegmenter.toSpeechText(segments)
                     TtsTextChunker.chunk(
                         text = plainText,
                         maxLength =
@@ -201,13 +206,13 @@ constructor(
     fun pause() {
         runOnMain {
             if (isKokoroSelected()) {
-                if (_stateFlow.value !is State.Reading || kokoroChunks.isEmpty()) return@runOnMain
+                if (_stateFlow.value !is State.Reading || kokoroSegments.isEmpty()) return@runOnMain
                 kokoroPaused = true
                 runCatching { kokoroAudioTrack?.pause() }
                 _stateFlow.value =
                     State.Paused(
-                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroChunks.size),
-                        total = kokoroChunks.size,
+                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroSegments.size),
+                        total = kokoroSegments.size,
                     )
                 return@runOnMain
             }
@@ -226,13 +231,13 @@ constructor(
     fun resume() {
         runOnMain {
             if (isKokoroSelected()) {
-                if (_stateFlow.value !is State.Paused || kokoroChunks.isEmpty()) return@runOnMain
+                if (_stateFlow.value !is State.Paused || kokoroSegments.isEmpty()) return@runOnMain
                 kokoroPaused = false
                 runCatching { kokoroAudioTrack?.play() }
                 _stateFlow.value =
                     State.Reading(
-                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroChunks.size),
-                        total = kokoroChunks.size,
+                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroSegments.size),
+                        total = kokoroSegments.size,
                     )
                 return@runOnMain
             }
@@ -463,43 +468,42 @@ constructor(
     private fun isKokoroSelected(): Boolean =
         settings.provider == TtsProvider.KOKORO && kokoroBackend.isAvailable
 
-    private fun readHtmlKokoro(htmlContent: String, title: String?) {
+    private fun readHtmlKokoro(htmlContent: String, title: String?, ownerId: String?) {
         val requestToken = ++readRequestToken
         runOnMain {
             if (requestToken != readRequestToken) return@runOnMain
             stopKokoroPlayback(clearState = false)
             cancelCurrentPlayback()
             _sessionTitle.value = title
+            _sessionOwnerId.value = ownerId
             _stateFlow.value = State.Preparing
         }
         coroutineScope.launch {
-            val chunks =
-                withContext(Dispatchers.Default) {
-                    val plainText =
-                        Html.fromHtml(htmlContent, Html.FROM_HTML_MODE_LEGACY).toString()
-                    TtsTextChunker.chunk(
-                        text = plainText,
-                        maxLength = TtsTextChunker.DEFAULT_MAX_CHUNK_LENGTH,
-                    )
-                }
+            val segments =
+                withContext(Dispatchers.Default) { TtsHtmlSegmenter.segment(htmlContent) }
             runOnMain {
                 if (requestToken != readRequestToken) return@runOnMain
-                if (chunks.isEmpty()) {
+                if (segments.isEmpty()) {
                     failKokoroSession()
                 } else {
-                    startKokoroSession(chunks, title)
+                    startKokoroSession(segments, title, ownerId)
                 }
             }
         }
     }
 
-    private fun startKokoroSession(chunks: List<String>, title: String?) {
+    private fun startKokoroSession(
+        segments: List<TtsSegment>,
+        title: String?,
+        ownerId: String?,
+    ) {
         stopKokoroPlayback(clearState = false)
         val token = ++kokoroSessionToken
-        kokoroChunks = chunks
+        kokoroSegments = segments
         kokoroCurrentChunk = 0
         kokoroPaused = false
         _sessionTitle.value = title
+        _sessionOwnerId.value = ownerId
         _stateFlow.value = State.Preparing
         val voice = settings.kokoroVoice
         val speed = settings.speechRate
@@ -523,8 +527,8 @@ constructor(
                     }
                     kokoroAudioTrack = track
                     runCatching { track.play() }
-                    _stateFlow.value = State.Reading(1, kokoroChunks.size)
-                    startKokoroJobs(token, queue, track, voice, speed, chunks)
+                    _stateFlow.value = State.Reading(1, kokoroSegments.size)
+                    startKokoroJobs(token, queue, track, voice, speed, segments, sampleRate)
                 }
             }
     }
@@ -535,56 +539,57 @@ constructor(
         track: AudioTrack,
         voice: String,
         speed: Float,
-        chunks: List<String>,
+        segments: List<TtsSegment>,
+        sampleRate: Int,
     ) {
         kokoroProducerJob =
             coroutineScope.launch(Dispatchers.IO) {
                 var failed = false
+                fun enqueue(packet: KokoroPacket): Boolean {
+                    while (token == kokoroSessionToken) {
+                        try {
+                            if (queue.offer(packet, 100, TimeUnit.MILLISECONDS)) return true
+                        } catch (_: InterruptedException) {
+                            return false
+                        }
+                    }
+                    return false
+                }
                 try {
-                    for ((index, chunk) in chunks.withIndex()) {
+                    for ((index, segment) in segments.withIndex()) {
                         if (token != kokoroSessionToken) break
                         val success =
-                            kokoroBackend.synthesizeStream(chunk, voice, speed) { samples ->
+                            kokoroBackend.synthesizeStream(
+                                segment.text,
+                                voice,
+                                speed,
+                            ) { samples ->
                                 if (token != kokoroSessionToken) return@synthesizeStream false
                                 val shorts = floatSamplesToShorts(samples)
-                                while (token == kokoroSessionToken) {
-                                    try {
-                                        if (
-                                            queue.offer(
-                                                KokoroPacket(index, shorts),
-                                                100,
-                                                TimeUnit.MILLISECONDS,
-                                            )
-                                        ) {
-                                            break
-                                        }
-                                    } catch (_: InterruptedException) {
-                                        return@synthesizeStream false
-                                    }
-                                }
-                                token == kokoroSessionToken
+                                enqueue(KokoroPacket(index, shorts)) &&
+                                    token == kokoroSessionToken
                             }
                         if (!success) {
                             if (token == kokoroSessionToken) failed = true
                             break
                         }
-                    }
-                    if (token == kokoroSessionToken) {
-                        while (token == kokoroSessionToken) {
-                            try {
-                                if (
-                                    queue.offer(
-                                        KokoroPacket(-1, ShortArray(0), isEnd = true),
-                                        100,
-                                        TimeUnit.MILLISECONDS,
-                                    )
-                                ) {
+                        if (
+                            index < segments.lastIndex &&
+                                segment.pauseAfterMs > 0 &&
+                                token == kokoroSessionToken
+                        ) {
+                            val frames =
+                                (sampleRate.coerceAtLeast(1).toLong() * segment.pauseAfterMs / 1000L)
+                                    .toInt()
+                            if (frames > 0) {
+                                if (!enqueue(KokoroPacket(index, ShortArray(frames)))) {
                                     break
                                 }
-                            } catch (_: InterruptedException) {
-                                break
                             }
                         }
+                    }
+                    if (token == kokoroSessionToken) {
+                        enqueue(KokoroPacket(-1, ShortArray(0), isEnd = true))
                     }
                     if (failed) {
                         runOnMain { if (token == kokoroSessionToken) failKokoroSession() }
@@ -619,9 +624,9 @@ constructor(
                                             State.Reading(
                                                 current =
                                                     (packet.chunkIndex + 1).coerceAtMost(
-                                                        kokoroChunks.size
+                                                        kokoroSegments.size
                                                     ),
-                                                total = kokoroChunks.size,
+                                                total = kokoroSegments.size,
                                             )
                                     }
                                 }
@@ -700,10 +705,11 @@ constructor(
             }
         }
         kokoroAudioTrack = null
-        kokoroChunks = emptyList()
+        kokoroSegments = emptyList()
         kokoroCurrentChunk = 0
         if (clearState) {
             _sessionTitle.value = null
+            _sessionOwnerId.value = null
             _stateFlow.value = State.Idle
         }
     }
@@ -711,12 +717,14 @@ constructor(
     private fun finishKokoroSession() {
         stopKokoroPlayback(clearState = false)
         _sessionTitle.value = null
+        _sessionOwnerId.value = null
         _stateFlow.value = State.Idle
     }
 
     private fun failKokoroSession() {
         stopKokoroPlayback(clearState = false)
         _sessionTitle.value = null
+        _sessionOwnerId.value = null
         _stateFlow.value = State.Error
     }
 
@@ -1058,6 +1066,7 @@ constructor(
         paused = false
         pendingStart = false
         _sessionTitle.value = null
+        _sessionOwnerId.value = null
         _stateFlow.value = State.Idle
     }
 
@@ -1070,6 +1079,7 @@ constructor(
         pendingStart = false
         runCatching { tts?.stop() }
         _sessionTitle.value = null
+        _sessionOwnerId.value = null
         _stateFlow.value = State.Error
     }
 
@@ -1086,6 +1096,7 @@ constructor(
     private fun stopInternal() {
         cancelCurrentPlayback()
         _sessionTitle.value = null
+        _sessionOwnerId.value = null
         _stateFlow.value = State.Idle
     }
 

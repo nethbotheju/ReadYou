@@ -15,6 +15,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.ExperimentalMaterialApi
@@ -37,8 +39,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 import me.ash.reader.R
@@ -48,6 +52,7 @@ import me.ash.reader.infrastructure.preference.LocalReadingAutoHideToolbar
 import me.ash.reader.infrastructure.preference.LocalReadingBoldCharacters
 import me.ash.reader.infrastructure.preference.LocalReadingTextLineHeight
 import me.ash.reader.infrastructure.preference.not
+import me.ash.reader.ui.component.TtsMiniPlayer
 import me.ash.reader.ui.ext.collectAsStateValue
 import me.ash.reader.ui.ext.showToast
 import me.ash.reader.ui.page.adaptive.ArticleListReaderViewModel
@@ -89,6 +94,16 @@ fun ReadingPage(
             is ReaderState.Description -> currentContent.content
             else -> null
         }
+    val ttsState = viewModel.textToSpeechManager.stateFlow.collectAsStateValue()
+    val ttsOwnerId = viewModel.textToSpeechManager.sessionOwnerId.collectAsStateValue()
+    val ttsOwnerMismatch =
+        ttsOwnerId != null && ttsOwnerId != readerState.articleId
+    val ttsActive =
+        ttsState is TextToSpeechManager.State.Preparing ||
+            ttsState is TextToSpeechManager.State.Reading ||
+            ttsState is TextToSpeechManager.State.Paused
+    val ttsButtonState =
+        if (ttsOwnerMismatch) TextToSpeechManager.State.Idle else ttsState
 
     val isShowToolBar =
         if (LocalReadingAutoHideToolbar.current.value) {
@@ -324,7 +339,11 @@ fun ReadingPage(
                         onBoldCharacters = { (!boldCharacters).put(context, coroutineScope) },
                         onReadAloud = {
                             val text = readableContent ?: return@BottomBar
-                            viewModel.textToSpeechManager.readHtml(text, readerState.title)
+                            viewModel.textToSpeechManager.readHtml(
+                                text,
+                                readerState.title,
+                                readerState.articleId,
+                            )
                         },
                         ttsButton = {
                             TtsButton(
@@ -336,6 +355,7 @@ fun ReadingPage(
                                                 viewModel.textToSpeechManager.readHtml(
                                                     text,
                                                     readerState.title,
+                                                    readerState.articleId,
                                                 )
                                             }
                                         }
@@ -345,6 +365,7 @@ fun ReadingPage(
                                                 viewModel.textToSpeechManager.readHtml(
                                                     it,
                                                     readerState.title,
+                                                    readerState.articleId,
                                                 )
                                             }
                                         }
@@ -363,10 +384,19 @@ fun ReadingPage(
                                     }
                                 },
                                 onStop = { viewModel.textToSpeechManager.stop() },
-                                state =
-                                    viewModel.textToSpeechManager.stateFlow.collectAsStateValue(),
+                                state = ttsButtonState,
                             )
                         },
+                    )
+                }
+                if (ttsOwnerMismatch && ttsActive && readerState.articleId != null) {
+                    TtsMiniPlayer(
+                        modifier =
+                            Modifier.align(Alignment.TopCenter)
+                                .statusBarsPadding()
+                                .padding(top = 64.dp, start = 12.dp, end = 12.dp)
+                                .zIndex(2f),
+                        textToSpeechManager = viewModel.textToSpeechManager,
                     )
                 }
             }
