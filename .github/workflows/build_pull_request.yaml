@@ -12,9 +12,11 @@ jobs:
                   java-version: 17
 
             - uses: gradle/gradle-build-action@v2.4.2
-            - run: ./gradlew testGithubDebugUnitTest testGithubReleaseUnitTest assembleGithubRelease
+            - run: ./gradlew testGithubStandardDebugUnitTest testGithubStandardReleaseUnitTest assembleGithubStandardRelease assembleGithubKokoroRelease
 
             - uses: actions/upload-artifact@v4
               with:
                   name: github-${{ github.sha }}
-                  path: app/build/outputs/apk/github/release/*.apk
+                  path: |
+                      app/build/outputs/apk/githubStandard/release/*.apk
+                      app/build/outputs/apk/githubKokoro/release/*.apk

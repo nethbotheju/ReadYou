@@ -3,6 +3,8 @@ package me.ash.reader.infrastructure.android
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
@@ -16,11 +18,15 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.getSystemService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Locale
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,7 +35,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import me.ash.reader.R
 import me.ash.reader.domain.service.TtsSettingsRepository
+import me.ash.reader.domain.tts.KokoroTtsBackend
 import me.ash.reader.domain.tts.TtsEngine
+import me.ash.reader.domain.tts.TtsProvider
 import me.ash.reader.domain.tts.TtsSettings
 import me.ash.reader.domain.tts.TtsVoice
 import me.ash.reader.infrastructure.di.ApplicationScope
@@ -42,6 +50,7 @@ constructor(
     @ApplicationContext private val context: Context,
     @ApplicationScope private val coroutineScope: CoroutineScope,
     private val settingsRepository: TtsSettingsRepository,
+    private val kokoroBackend: KokoroTtsBackend,
 ) {
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -74,6 +83,24 @@ constructor(
 
     private var previewTts: TextToSpeech? = null
     private var previewToken = 0
+
+    private var kokoroPrepareJob: Job? = null
+    private var kokoroProducerJob: Job? = null
+    private var kokoroConsumerJob: Job? = null
+    private var kokoroPreviewJob: Job? = null
+    @Volatile private var kokoroAudioTrack: AudioTrack? = null
+    private var kokoroPreviewTrack: AudioTrack? = null
+    private var kokoroQueue: ArrayBlockingQueue<KokoroPacket>? = null
+    @Volatile private var kokoroSessionToken = 0
+    @Volatile private var kokoroPaused = false
+    private var kokoroChunks: List<String> = emptyList()
+    private var kokoroCurrentChunk = 0
+
+    private data class KokoroPacket(
+        val chunkIndex: Int,
+        val samples: ShortArray,
+        val isEnd: Boolean = false,
+    )
 
     private val progressListener =
         object : UtteranceProgressListener() {
@@ -134,6 +161,10 @@ constructor(
     }
 
     fun readHtml(htmlContent: String, title: String? = null) {
+        if (isKokoroSelected()) {
+            readHtmlKokoro(htmlContent, title)
+            return
+        }
         val requestToken = ++readRequestToken
         runOnMain {
             if (requestToken != readRequestToken) return@runOnMain
@@ -169,6 +200,17 @@ constructor(
 
     fun pause() {
         runOnMain {
+            if (isKokoroSelected()) {
+                if (_stateFlow.value !is State.Reading || kokoroChunks.isEmpty()) return@runOnMain
+                kokoroPaused = true
+                runCatching { kokoroAudioTrack?.pause() }
+                _stateFlow.value =
+                    State.Paused(
+                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroChunks.size),
+                        total = kokoroChunks.size,
+                    )
+                return@runOnMain
+            }
             if (_stateFlow.value !is State.Reading || sessionChunks.isEmpty()) return@runOnMain
             paused = true
             utteranceSequence++
@@ -183,6 +225,17 @@ constructor(
 
     fun resume() {
         runOnMain {
+            if (isKokoroSelected()) {
+                if (_stateFlow.value !is State.Paused || kokoroChunks.isEmpty()) return@runOnMain
+                kokoroPaused = false
+                runCatching { kokoroAudioTrack?.play() }
+                _stateFlow.value =
+                    State.Reading(
+                        current = (kokoroCurrentChunk + 1).coerceAtMost(kokoroChunks.size),
+                        total = kokoroChunks.size,
+                    )
+                return@runOnMain
+            }
             if (_stateFlow.value !is State.Paused || sessionChunks.isEmpty()) return@runOnMain
             paused = false
             val currentSettings = settings
@@ -209,17 +262,28 @@ constructor(
 
     fun stop() {
         readRequestToken++
-        runOnMain { stopInternal() }
+        runOnMain {
+            stopKokoroPlayback(clearState = true)
+            stopInternal()
+        }
     }
 
     fun preview(text: String = context.getString(R.string.tts_preview_sample)) {
         if (text.isBlank()) return
-        runOnMain { startPreview(text) }
+        runOnMain {
+            if (isKokoroSelected()) {
+                startKokoroPreview(text)
+            } else {
+                stopKokoroPreview()
+                startPreview(text)
+            }
+        }
     }
 
     fun stopPreview() {
         previewToken++
         runOnMain {
+            stopKokoroPreview()
             previewTts?.let {
                 runCatching { it.stop() }
                 runCatching { it.shutdown() }
@@ -396,7 +460,461 @@ constructor(
         }
     }
 
+    private fun isKokoroSelected(): Boolean =
+        settings.provider == TtsProvider.KOKORO && kokoroBackend.isAvailable
+
+    private fun readHtmlKokoro(htmlContent: String, title: String?) {
+        val requestToken = ++readRequestToken
+        runOnMain {
+            if (requestToken != readRequestToken) return@runOnMain
+            stopKokoroPlayback(clearState = false)
+            cancelCurrentPlayback()
+            _sessionTitle.value = title
+            _stateFlow.value = State.Preparing
+        }
+        coroutineScope.launch {
+            val chunks =
+                withContext(Dispatchers.Default) {
+                    val plainText =
+                        Html.fromHtml(htmlContent, Html.FROM_HTML_MODE_LEGACY).toString()
+                    TtsTextChunker.chunk(
+                        text = plainText,
+                        maxLength = TtsTextChunker.DEFAULT_MAX_CHUNK_LENGTH,
+                    )
+                }
+            runOnMain {
+                if (requestToken != readRequestToken) return@runOnMain
+                if (chunks.isEmpty()) {
+                    failKokoroSession()
+                } else {
+                    startKokoroSession(chunks, title)
+                }
+            }
+        }
+    }
+
+    private fun startKokoroSession(chunks: List<String>, title: String?) {
+        stopKokoroPlayback(clearState = false)
+        val token = ++kokoroSessionToken
+        kokoroChunks = chunks
+        kokoroCurrentChunk = 0
+        kokoroPaused = false
+        _sessionTitle.value = title
+        _stateFlow.value = State.Preparing
+        val voice = settings.kokoroVoice
+        val speed = settings.speechRate
+        val queue = ArrayBlockingQueue<KokoroPacket>(32)
+        kokoroQueue = queue
+        startPlaybackService()
+        kokoroPrepareJob =
+            coroutineScope.launch {
+                val ready = withContext(Dispatchers.IO) { kokoroBackend.prepare() }
+                if (!ready) {
+                    runOnMain { if (token == kokoroSessionToken) failKokoroSession() }
+                    return@launch
+                }
+                val sampleRate = withContext(Dispatchers.IO) { kokoroBackend.sampleRate() }
+                runOnMain {
+                    if (token != kokoroSessionToken) return@runOnMain
+                    val track = createKokoroAudioTrack(sampleRate)
+                    if (track == null) {
+                        failKokoroSession()
+                        return@runOnMain
+                    }
+                    kokoroAudioTrack = track
+                    runCatching { track.play() }
+                    _stateFlow.value = State.Reading(1, kokoroChunks.size)
+                    startKokoroJobs(token, queue, track, voice, speed, chunks)
+                }
+            }
+    }
+
+    private fun startKokoroJobs(
+        token: Int,
+        queue: ArrayBlockingQueue<KokoroPacket>,
+        track: AudioTrack,
+        voice: String,
+        speed: Float,
+        chunks: List<String>,
+    ) {
+        kokoroProducerJob =
+            coroutineScope.launch(Dispatchers.IO) {
+                var failed = false
+                try {
+                    for ((index, chunk) in chunks.withIndex()) {
+                        if (token != kokoroSessionToken) break
+                        val success =
+                            kokoroBackend.synthesizeStream(chunk, voice, speed) { samples ->
+                                if (token != kokoroSessionToken) return@synthesizeStream false
+                                val shorts = floatSamplesToShorts(samples)
+                                while (token == kokoroSessionToken) {
+                                    try {
+                                        if (
+                                            queue.offer(
+                                                KokoroPacket(index, shorts),
+                                                100,
+                                                TimeUnit.MILLISECONDS,
+                                            )
+                                        ) {
+                                            break
+                                        }
+                                    } catch (_: InterruptedException) {
+                                        return@synthesizeStream false
+                                    }
+                                }
+                                token == kokoroSessionToken
+                            }
+                        if (!success) {
+                            if (token == kokoroSessionToken) failed = true
+                            break
+                        }
+                    }
+                    if (token == kokoroSessionToken) {
+                        while (token == kokoroSessionToken) {
+                            try {
+                                if (
+                                    queue.offer(
+                                        KokoroPacket(-1, ShortArray(0), isEnd = true),
+                                        100,
+                                        TimeUnit.MILLISECONDS,
+                                    )
+                                ) {
+                                    break
+                                }
+                            } catch (_: InterruptedException) {
+                                break
+                            }
+                        }
+                    }
+                    if (failed) {
+                        runOnMain { if (token == kokoroSessionToken) failKokoroSession() }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (th: Throwable) {
+                    Timber.tag(TAG).e(th, "Kokoro producer failed")
+                    runOnMain { if (token == kokoroSessionToken) failKokoroSession() }
+                }
+            }
+        kokoroConsumerJob =
+            coroutineScope.launch(Dispatchers.IO) {
+                var framesWritten = 0L
+                var lastChunk = -1
+                try {
+                    while (token == kokoroSessionToken) {
+                        val packet =
+                            try {
+                                queue.poll(150, TimeUnit.MILLISECONDS)
+                            } catch (_: InterruptedException) {
+                                null
+                            } ?: continue
+                        if (packet.isEnd) break
+                        if (packet.chunkIndex != lastChunk) {
+                            lastChunk = packet.chunkIndex
+                            runOnMain {
+                                if (token == kokoroSessionToken) {
+                                    kokoroCurrentChunk = packet.chunkIndex
+                                    if (!kokoroPaused) {
+                                        _stateFlow.value =
+                                            State.Reading(
+                                                current =
+                                                    (packet.chunkIndex + 1).coerceAtMost(
+                                                        kokoroChunks.size
+                                                    ),
+                                                total = kokoroChunks.size,
+                                            )
+                                    }
+                                }
+                            }
+                        }
+                        var offset = 0
+                        while (offset < packet.samples.size && token == kokoroSessionToken) {
+                            val written =
+                                try {
+                                    track.write(
+                                        packet.samples,
+                                        offset,
+                                        packet.samples.size - offset,
+                                        AudioTrack.WRITE_BLOCKING,
+                                    )
+                                } catch (_: Throwable) {
+                                    -1
+                                }
+                            if (written <= 0) break
+                            offset += written
+                            framesWritten += written
+                        }
+                    }
+                    if (token == kokoroSessionToken) {
+                        val totalFrames = framesWritten
+                        val sampleRate = kotlin.math.max(1, kokoroBackend.sampleRate())
+                        val maxWaitMs =
+                            (totalFrames * 1000L / sampleRate) + 5_000L
+                        var elapsedUnpaused = 0L
+                        while (token == kokoroSessionToken) {
+                            val head =
+                                try {
+                                    track.playbackHeadPosition.toLong() and 0xffffffffL
+                                } catch (_: Throwable) {
+                                    totalFrames
+                                }
+                            if (head >= totalFrames) break
+                            if (elapsedUnpaused >= maxWaitMs) break
+                            try {
+                                Thread.sleep(30)
+                            } catch (_: InterruptedException) {
+                                break
+                            }
+                            if (!kokoroPaused) elapsedUnpaused += 30
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (th: Throwable) {
+                    Timber.tag(TAG).e(th, "Kokoro playback failed")
+                } finally {
+                    runOnMain {
+                        if (token == kokoroSessionToken) finishKokoroSession()
+                    }
+                }
+            }
+    }
+
+    private fun stopKokoroPlayback(clearState: Boolean = true) {
+        kokoroSessionToken++
+        kokoroPaused = false
+        runCatching { kokoroBackend.cancel() }
+        kokoroQueue?.clear()
+        kokoroQueue = null
+        kokoroPrepareJob?.cancel()
+        kokoroPrepareJob = null
+        kokoroProducerJob?.cancel()
+        kokoroProducerJob = null
+        kokoroConsumerJob?.cancel()
+        kokoroConsumerJob = null
+        kokoroAudioTrack?.let { track ->
+            runCatching {
+                track.pause()
+                track.flush()
+                track.release()
+            }
+        }
+        kokoroAudioTrack = null
+        kokoroChunks = emptyList()
+        kokoroCurrentChunk = 0
+        if (clearState) {
+            _sessionTitle.value = null
+            _stateFlow.value = State.Idle
+        }
+    }
+
+    private fun finishKokoroSession() {
+        stopKokoroPlayback(clearState = false)
+        _sessionTitle.value = null
+        _stateFlow.value = State.Idle
+    }
+
+    private fun failKokoroSession() {
+        stopKokoroPlayback(clearState = false)
+        _sessionTitle.value = null
+        _stateFlow.value = State.Error
+    }
+
+    private fun createKokoroAudioTrack(sampleRate: Int): AudioTrack? {
+        return try {
+            val rate = sampleRate.takeIf { it > 0 } ?: 24000
+            val minBuffer =
+                AudioTrack.getMinBufferSize(
+                    rate,
+                    AudioFormat.CHANNEL_OUT_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                )
+            val bufferSize = maxOf(minBuffer, rate * 2 * 8)
+            val attributes =
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build()
+            val format =
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(rate)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            AudioTrack.Builder()
+                .setAudioAttributes(attributes)
+                .setAudioFormat(format)
+                .setBufferSizeInBytes(bufferSize)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+        } catch (th: Throwable) {
+            Timber.tag(TAG).e(th, "Unable to create Kokoro AudioTrack")
+            null
+        }
+    }
+
+    private fun floatSamplesToShorts(samples: FloatArray): ShortArray {
+        val out = ShortArray(samples.size)
+        for (i in samples.indices) {
+            val f = samples[i].coerceIn(-1f, 1f)
+            out[i] = (f * 32767f).toInt().toShort()
+        }
+        return out
+    }
+
+    private fun stopKokoroPreview() {
+        kokoroPreviewJob?.cancel()
+        kokoroPreviewJob = null
+        kokoroPreviewTrack?.let { track ->
+            runCatching {
+                track.pause()
+                track.flush()
+                track.release()
+            }
+        }
+        kokoroPreviewTrack = null
+    }
+
+    private fun startKokoroPreview(text: String) {
+        stopKokoroPreview()
+        val token = ++previewToken
+        _previewState.value = State.Preparing
+        val voice = settings.kokoroVoice
+        val speed = settings.speechRate
+        kokoroPreviewJob =
+            coroutineScope.launch {
+                try {
+                    if (!withContext(Dispatchers.IO) { kokoroBackend.prepare() }) {
+                        Timber.tag(TAG).e("Kokoro preview prepare failed")
+                        runOnMain {
+                            if (token == previewToken) _previewState.value = State.Error
+                        }
+                        return@launch
+                    }
+                    val collected = mutableListOf<ShortArray>()
+                    val success =
+                        withContext(Dispatchers.IO) {
+                            kokoroBackend.synthesizeStream(text, voice, speed) { samples ->
+                                if (token != previewToken) {
+                                    false
+                                } else {
+                                    collected.add(floatSamplesToShorts(samples))
+                                    true
+                                }
+                            }
+                        }
+                    if (!success || collected.isEmpty()) {
+                        runOnMain {
+                            if (token == previewToken) _previewState.value = State.Error
+                        }
+                        return@launch
+                    }
+                    val total = collected.sumOf { it.size }
+                    val all = ShortArray(total)
+                    var copied = 0
+                    collected.forEach { part ->
+                        part.copyInto(all, copied)
+                        copied += part.size
+                    }
+                    val sampleRate = withContext(Dispatchers.IO) { kokoroBackend.sampleRate() }
+                    val track = createKokoroAudioTrack(sampleRate)
+                    if (track == null) {
+                        runOnMain {
+                            if (token == previewToken) _previewState.value = State.Error
+                        }
+                        return@launch
+                    }
+                    val started =
+                        runOnMainResult {
+                            if (token != previewToken) {
+                                runCatching { track.release() }
+                                false
+                            } else {
+                                kokoroPreviewTrack = track
+                                _previewState.value = State.Reading(1, 1)
+                                runCatching { track.play() }.isSuccess
+                            }
+                        }
+                    if (!started) {
+                        runCatching { track.release() }
+                        return@launch
+                    }
+                    withContext(Dispatchers.IO) {
+                        var offset = 0
+                        while (offset < all.size && token == previewToken) {
+                            val written =
+                                try {
+                                    track.write(
+                                        all,
+                                        offset,
+                                        minOf(4096, all.size - offset),
+                                        AudioTrack.WRITE_BLOCKING,
+                                    )
+                                } catch (_: Throwable) {
+                                    -1
+                                }
+                            if (written <= 0) break
+                            offset += written
+                        }
+                        if (token == previewToken) {
+                            val totalFrames = all.size.toLong()
+                            val rate = kotlin.math.max(1, sampleRate)
+                            val maxWaitMs = totalFrames * 1000L / rate + 3_000L
+                            val deadline = System.currentTimeMillis() + maxWaitMs
+                            while (
+                                token == previewToken && System.currentTimeMillis() < deadline
+                            ) {
+                                val head =
+                                    try {
+                                        track.playbackHeadPosition.toLong() and 0xffffffffL
+                                    } catch (_: Throwable) {
+                                        totalFrames
+                                    }
+                                if (head >= totalFrames) break
+                                try {
+                                    Thread.sleep(30)
+                                } catch (_: InterruptedException) {
+                                    break
+                                }
+                            }
+                        }
+                    }
+                    runOnMain {
+                        if (token == previewToken) {
+                            runCatching {
+                                track.pause()
+                                track.flush()
+                                track.release()
+                            }
+                            kokoroPreviewTrack = null
+                            _previewState.value = State.Idle
+                        } else {
+                            runCatching { track.release() }
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (th: Throwable) {
+                    Timber.tag(TAG).e(th, "Kokoro preview failed")
+                    runOnMain {
+                        if (token == previewToken) _previewState.value = State.Error
+                    }
+                }
+            }
+    }
+
     private fun onSettingsChanged(oldSettings: TtsSettings, newSettings: TtsSettings) {
+        val oldKokoro =
+            oldSettings.provider == TtsProvider.KOKORO && kokoroBackend.isAvailable
+        val newKokoro =
+            newSettings.provider == TtsProvider.KOKORO && kokoroBackend.isAvailable
+        if (oldKokoro != newKokoro) {
+            readRequestToken++
+            stopKokoroPlayback(clearState = true)
+            stopInternal()
+            return
+        }
+        if (newKokoro) return
         val currentTts = tts ?: return
         if (oldSettings.enginePackage != newSettings.enginePackage) {
             stopInternal()
@@ -623,6 +1141,21 @@ constructor(
         } else {
             mainHandler.post(block)
         }
+    }
+
+    private fun <T> runOnMainResult(block: () -> T): T {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            return block()
+        }
+        val latch = java.util.concurrent.CountDownLatch(1)
+        var result: Any? = null
+        mainHandler.post {
+            result = block()
+            latch.countDown()
+        }
+        latch.await(5, TimeUnit.SECONDS)
+        @Suppress("UNCHECKED_CAST")
+        return result as T
     }
 
     private fun startPlaybackService() {

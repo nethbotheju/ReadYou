@@ -44,3 +44,6 @@
 -dontwarn org.slf4j.impl.StaticLoggerBinder
 
 -keep class me.ash.reader.R$font { *; }
+# sherpa-onnx JNI accesses config fields and callbacks by name
+-keep class com.k2fsa.sherpa.onnx.** { *; }
+-keep class me.ash.reader.infrastructure.tts.KokoroStreamCallback { *; }

@@ -6,10 +6,11 @@ Personal fork of [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou) (GP
 
 | Track | App | Application ID | Branch | Flavor |
 |---|---|---|---|---|
-| Stable | Read You | `io.github.nethbotheju.readyou` | `main` | `github` |
-| Nightly | Read You Nightly | `io.github.nethbotheju.readyou.nightly` | `nightly` | `nightly` |
+| Stable | Read You | `io.github.nethbotheju.readyou` | `main` | `githubStandard` / `githubKokoro` |
+| Nightly | Read You Nightly | `io.github.nethbotheju.readyou.nightly` | `nightly` | `nightlyStandard` / `nightlyKokoro` |
 
 - Kotlin package stays `me.ash.reader`; upstream app `me.ash.reader` installs separately.
+- Gradle flavor dimension `engine`: `standard` (default, system TTS only, all ABIs) and `kokoro` (adds sherpa-onnx arm64 runtime + Kokoro UI; model is downloaded on demand, never bundled). `HAS_KOKORO` BuildConfig flag distinguishes them.
 - Do not change IDs, flavors, icons, signing config, or updater API URLs without updating the other side (workflows, strings, updater, docs).
 
 ## Release flow
@@ -17,8 +18,8 @@ Personal fork of [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou) (GP
 1. **Feature work:** branch from `main` or `nightly`; PRs target `main`.
 2. **Nightly:** merge the feature into `nightly` and push.
    - `Release Nightly` runs automatically on push to `nightly` (and via `workflow_dispatch`).
-   - Builds `assembleNightlyRelease -PnightlyBuildNumber=<run_number>`.
-   - Replaces the rolling pre-release tag `nightly` with asset `ReadYou-Nightly.apk`.
+   - Builds `assembleNightlyStandardRelease` and `assembleNightlyKokoroRelease` with `-PnightlyBuildNumber=<run_number>`.
+   - Builds both `nightlyStandard` and `nightlyKokoro`, replacing the rolling pre-release tag `nightly` with assets `ReadYou-Nightly.apk` and `ReadYou-Kokoro-Nightly.apk`.
    - No manual version bump or tag for nightly. Do not create per-nightly tags.
    - `Build Commit` is skipped on `nightly`.
 3. **Promote:** after testing the Nightly app, merge `nightly` into `main` (PR or local merge). This only runs `Build Commit`; no stable release is published.
@@ -30,7 +31,8 @@ Personal fork of [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou) (GP
    ```
 
    - Tag must match `versionName` or `Release Stable` fails.
-   - Publishes a normal release with `ReadYou-<version>.apk`; `/releases/latest` picks it up.
+   - Publishes a normal release with `ReadYou-<version>.apk` and `ReadYou-Kokoro-<version>.apk`; `/releases/latest` picks it up.
+   - In-app updater selects the asset matching `BuildConfig.HAS_KOKORO`.
    - Increase `versionCode` every stable release.
 5. **Sync:** merge `main` back into `nightly` after a stable bump so nightly uses the new base `versionName`. Pushing triggers a new nightly build.
 
@@ -67,7 +69,7 @@ Personal fork of [ReadYouApp/ReadYou](https://github.com/ReadYouApp/ReadYou) (GP
 ## Checks
 
 ```sh
-./gradlew :app:testGithubDebugUnitTest :app:testGithubReleaseUnitTest
-./gradlew :app:assembleGithubRelease
-./gradlew :app:assembleNightlyRelease -PnightlyBuildNumber=1
+./gradlew :app:testGithubStandardDebugUnitTest :app:testGithubStandardReleaseUnitTest
+./gradlew :app:assembleGithubStandardRelease :app:assembleGithubKokoroRelease
+./gradlew :app:assembleNightlyStandardRelease :app:assembleNightlyKokoroRelease -PnightlyBuildNumber=1
 ```

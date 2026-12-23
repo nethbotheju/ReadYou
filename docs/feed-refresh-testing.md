@@ -4,15 +4,15 @@
 
 ```sh
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-  ./gradlew :app:testGithubDebugUnitTest :app:testGithubReleaseUnitTest \
-    :app:assembleGithubDebug :app:assembleGithubRelease :app:assembleGithubDebugAndroidTest
+  ./gradlew :app:testGithubStandardDebugUnitTest :app:testGithubStandardReleaseUnitTest \
+    :app:assembleGithubStandardDebug :app:assembleGithubStandardRelease :app:assembleGithubStandardDebugAndroidTest
 ```
 
 With an emulator running, test the Room migration and icon updates:
 
 ```sh
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-  ./gradlew :app:connectedGithubDebugAndroidTest \
+  ./gradlew :app:connectedGithubStandardDebugAndroidTest \
   -Pandroid.testInstrumentationRunnerArguments.class=me.ash.reader.infrastructure.db.FeedIconMigrationTest,me.ash.reader.infrastructure.db.FeedIconDaoTest
 ```
 

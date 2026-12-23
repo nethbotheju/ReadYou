@@ -18,10 +18,10 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@417ae3ccd767c252f5661f1ace9f835f9654f2b5 # v3.1.0
 
-      - name: Build nightly APK
+      - name: Build nightly APKs
         run: |
-          ./gradlew assembleNightlyRelease -PnightlyBuildNumber=${{ github.run_number }} --max-workers=2 \
-            || ./gradlew assembleNightlyRelease -PnightlyBuildNumber=${{ github.run_number }} --max-workers=2
+          ./gradlew assembleNightlyStandardRelease assembleNightlyKokoroRelease -PnightlyBuildNumber=${{ github.run_number }} --max-workers=2 \
+            || ./gradlew assembleNightlyStandardRelease assembleNightlyKokoroRelease -PnightlyBuildNumber=${{ github.run_number }} --max-workers=2
 
       - name: Publish nightly pre-release
         env:
@@ -29,13 +29,16 @@ jobs:
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs/apk/nightly/release -name '*.apk' | head -n 1)
+          APK=$(find app/build/outputs/apk/nightlyStandard/release -name '*.apk' | head -n 1)
+          KOKORO_APK=$(find app/build/outputs/apk/nightlyKokoro/release -name '*.apk' | head -n 1)
           test -n "$APK"
+          test -n "$KOKORO_APK"
           cp "$APK" ReadYou-Nightly.apk
+          cp "$KOKORO_APK" ReadYou-Kokoro-Nightly.apk
           gh release delete nightly --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
-          gh release create nightly ReadYou-Nightly.apk \
+          gh release create nightly ReadYou-Nightly.apk ReadYou-Kokoro-Nightly.apk \
             --repo "$GITHUB_REPOSITORY" \
             --prerelease \
             --target "$GITHUB_SHA" \
             --title "Read You Nightly" \
-            --notes "Nightly build #$RUN_NUMBER from \`$GITHUB_SHA\` on branch \`nightly\`."
+            --notes "Nightly build #$RUN_NUMBER from \`$GITHUB_SHA\` on branch \`nightly\`. Assets: standard \`ReadYou-Nightly.apk\` and Kokoro \`ReadYou-Kokoro-Nightly.apk\`."

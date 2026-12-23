@@ -2,9 +2,16 @@ package me.ash.reader.domain.tts
 
 import java.util.Locale
 
+enum class TtsProvider {
+    SYSTEM,
+    KOKORO,
+}
+
 data class TtsSettings(
+    val provider: TtsProvider = TtsProvider.SYSTEM,
     val enginePackage: String = "",
     val voiceName: String = "",
+    val kokoroVoice: String = DEFAULT_KOKORO_VOICE,
     val speechRate: Float = DEFAULT_SPEECH_RATE,
     val pitch: Float = DEFAULT_PITCH,
 ) {
@@ -15,6 +22,7 @@ data class TtsSettings(
         const val MAX_PITCH = 2.0f
         const val DEFAULT_SPEECH_RATE = 1.0f
         const val DEFAULT_PITCH = 1.0f
+        const val DEFAULT_KOKORO_VOICE = "af_heart"
     }
 }
 

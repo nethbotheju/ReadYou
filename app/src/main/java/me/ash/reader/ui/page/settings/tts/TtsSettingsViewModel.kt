@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.ash.reader.domain.service.TtsSettingsRepository
+import me.ash.reader.domain.tts.KokoroTtsBackend
 import me.ash.reader.domain.tts.TtsEngine
+import me.ash.reader.domain.tts.TtsProvider
 import me.ash.reader.domain.tts.TtsVoice
 import me.ash.reader.infrastructure.android.TextToSpeechManager
 
@@ -21,10 +23,13 @@ class TtsSettingsViewModel
 constructor(
     private val settingsRepository: TtsSettingsRepository,
     private val textToSpeechManager: TextToSpeechManager,
+    private val kokoroBackend: KokoroTtsBackend,
 ) : ViewModel() {
 
     val settings = settingsRepository.settings
     val previewState = textToSpeechManager.previewState
+    val kokoroModelState = kokoroBackend.modelState
+    val kokoroVoices = kokoroBackend.voices
 
     private val _uiState = MutableStateFlow(TtsSettingsUiState())
     val uiState: StateFlow<TtsSettingsUiState> = _uiState.asStateFlow()
@@ -56,8 +61,29 @@ constructor(
         loadVoices(settings.value.enginePackage)
     }
 
+    fun setProvider(provider: TtsProvider) {
+        settingsRepository.setProvider(provider)
+    }
+
     fun setVoice(name: String) {
         settingsRepository.setVoice(name)
+    }
+
+    fun setKokoroVoice(voiceId: String) {
+        settingsRepository.setKokoroVoice(voiceId)
+    }
+
+    fun startKokoroDownload() {
+        kokoroBackend.startModelDownload()
+    }
+
+    fun cancelKokoroDownload() {
+        kokoroBackend.cancelModelDownload()
+    }
+
+    fun deleteKokoroModel() {
+        textToSpeechManager.stop()
+        kokoroBackend.deleteModel()
     }
 
     fun setSpeechRate(rate: Float) {

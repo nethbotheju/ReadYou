@@ -102,7 +102,7 @@ generation date. Then run the unit tests:
 
 ```sh
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" \
-  ./gradlew :app:testGithubDebugUnitTest
+  ./gradlew :app:testGithubStandardDebugUnitTest
 ```
 
 Update the table above if the version changes. A scheduled GitHub Action that

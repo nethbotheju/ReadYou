@@ -59,14 +59,18 @@ This fork builds on upstream Read You with:
 - Daily AI digest powered by Gemini or OpenCode Go, using your own API key stored encrypted on-device
 - Digest summaries grouped by your feed groups, with article links that jump back into the reader
 - Text-to-speech settings with engine and voice selection, speed/pitch controls, preview, and long-article playback controls
+- Optional **Read You Kokoro** build with on-device neural voices (Kokoro-82M via sherpa-onnx, arm64) and an on-demand model download; the standard build stays small and uses system TTS
 - Error and retry state when full-content fetching fails on the reading page
 - Two release channels — stable **Read You** and **Read You Nightly** — with in-app update checks and APK installation
 
 ## Text to speech
 
-**Read aloud** uses Android's system text-to-speech framework. This fork does not bundle a speech engine or voice models; install an open-source TTS engine app, download a voice inside that app, then select it in **Settings → Text to speech**.
+**Read aloud** has two paths:
 
-Recommended open-source engines:
+- **Standard build:** uses Android's system text-to-speech framework. Install an open-source TTS engine app, download a voice inside that app, then select it in **Settings → Text to speech**. No speech engine or models are bundled in this build.
+- **Read You Kokoro build:** bundles the open-source [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) runtime (arm64) and lets you download the **Kokoro-82M / Kokoro 53 Speakers** model (~337 MB, Apache-2.0) inside **Settings → Text to speech**. After downloading, select `Heart`, `Bella`, `Emma`, `George`, etc. for fully offline neural playback with prefetch buffering. The model is not included in the APK and can be deleted/re-downloaded from the settings page. You can still switch back to system TTS there. See `docs/third-party/Kokoro-82M-LICENSE.txt` for the model license; the download also contains eSpeak NG data (GPLv3).
+
+Recommended open-source engines for the standard build:
 
 - [SherpaTTS](https://f-droid.org/en/packages/org.woheller69.ttsengine) — Piper and Coqui neural voices with a built-in model downloader (F-Droid / GitHub)
 - [VoxSherpa TTS](https://github.com/CodeBySonu95/VoxSherpa-TTS) — Kokoro-82M and Piper voices with system-wide TTS mode (Android 11+, ARM64)
@@ -93,10 +97,15 @@ Choose the engine, voice, speed and pitch in **Settings → Text to speech**. Re
 
 ## Download
 
-Releases for this fork are published on the [Releases page](https://github.com/nethbotheju/ReadYou/releases). There are two separate apps:
+Releases for this fork are published on the [Releases page](https://github.com/nethbotheju/ReadYou/releases). There are two separate apps, and each is published in two builds:
 
 - **Read You** (`io.github.nethbotheju.readyou`) — stable releases, updated from tagged `v*` releases.
+  - `ReadYou-<version>.apk` — standard build, system TTS only, all ABIs (~11 MB)
+  - `ReadYou-Kokoro-<version>.apk` — includes the on-device Kokoro engine (arm64 only, ~36 MB); model downloaded separately (~337 MB)
 - **Read You Nightly** (`io.github.nethbotheju.readyou.nightly`) — rolling preview builds from the `nightly` branch, with a dark launcher icon and separate app data.
+  - `ReadYou-Nightly.apk` / `ReadYou-Kokoro-Nightly.apk`
+
+The standard and Kokoro builds share the same application ID, signing key and app data, so you can switch by installing the other build without losing feeds or settings. The in-app updater automatically picks the matching asset for the installed build.
 
 Both channels can check for and install updates in-app from **Settings → Tips & support**, and they can be installed side by side. Since this fork uses its own application ID, it installs separately from the upstream app; back up or export your feeds and settings before switching.
 
@@ -147,8 +156,10 @@ Thank you to all the **Read You** translators. Translations are maintained by th
 Local release builds:
 
 ```shell
-./gradlew :app:assembleGithubRelease
-./gradlew :app:assembleNightlyRelease -PnightlyBuildNumber=1
+./gradlew :app:assembleGithubStandardRelease
+./gradlew :app:assembleGithubKokoroRelease
+./gradlew :app:assembleNightlyStandardRelease -PnightlyBuildNumber=1
+./gradlew :app:assembleNightlyKokoroRelease -PnightlyBuildNumber=1
 ```
 
 ## Credits

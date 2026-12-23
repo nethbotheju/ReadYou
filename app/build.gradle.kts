@@ -61,6 +61,7 @@ android {
     }
 
     flavorDimensions.add("channel")
+    flavorDimensions.add("engine")
     productFlavors {
         create("github") {
             isDefault = true
@@ -77,6 +78,16 @@ android {
             versionNameSuffix =
                 if (nightlyBuildNumber > 0) "-nightly.$nightlyBuildNumber" else "-nightly"
             versionCode = 100000 + nightlyBuildNumber
+        }
+        create("standard") {
+            isDefault = true
+            dimension = "engine"
+            buildConfigField("boolean", "HAS_KOKORO", "false")
+        }
+        create("kokoro") {
+            dimension = "engine"
+            buildConfigField("boolean", "HAS_KOKORO", "true")
+            ndk { abiFilters += "arm64-v8a" }
         }
     }
     signingConfigs {
@@ -102,9 +113,10 @@ android {
     }
     applicationVariants.all {
         val variantVersionName = versionName
+        val isKokoro = productFlavors.any { it.name == "kokoro" }
         outputs.all {
             (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
-                "ReadYou-${variantVersionName}-${gitCommitHash}.apk"
+                "ReadYou${if (isKokoro) "-Kokoro" else ""}-${variantVersionName}-${gitCommitHash}.apk"
         }
     }
     kotlinOptions {
@@ -198,6 +210,9 @@ dependencies {
     implementation(libs.glance.preview)
 
     implementation(libs.navigation3.runtime)
+
+    add("kokoroImplementation", libs.sherpa.onnx)
+    add("kokoroImplementation", libs.commons.compress)
     implementation(libs.navigation3.ui)
     //    implementation(libs.compose.material3.adaptive.navigation3)
     implementation(libs.lifecycle.viewmodel.navigation3)

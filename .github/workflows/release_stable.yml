@@ -32,10 +32,10 @@ jobs:
             exit 1
           fi
 
-      - name: Build stable APK
+      - name: Build stable APKs
         run: |
-          ./gradlew assembleGithubRelease --max-workers=2 \
-            || ./gradlew assembleGithubRelease --max-workers=2
+          ./gradlew assembleGithubStandardRelease assembleGithubKokoroRelease --max-workers=2 \
+            || ./gradlew assembleGithubStandardRelease assembleGithubKokoroRelease --max-workers=2
 
       - name: Publish stable release
         env:
@@ -43,10 +43,13 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="${TAG_NAME#v}"
-          APK=$(find app/build/outputs/apk/github/release -name '*.apk' | head -n 1)
+          APK=$(find app/build/outputs/apk/githubStandard/release -name '*.apk' | head -n 1)
+          KOKORO_APK=$(find app/build/outputs/apk/githubKokoro/release -name '*.apk' | head -n 1)
           test -n "$APK"
+          test -n "$KOKORO_APK"
           cp "$APK" "ReadYou-${VERSION}.apk"
-          gh release create "$TAG_NAME" "ReadYou-${VERSION}.apk" \
+          cp "$KOKORO_APK" "ReadYou-Kokoro-${VERSION}.apk"
+          gh release create "$TAG_NAME" "ReadYou-${VERSION}.apk" "ReadYou-Kokoro-${VERSION}.apk" \
             --repo "$GITHUB_REPOSITORY" \
             --title "Read You ${VERSION}" \
             --generate-notes

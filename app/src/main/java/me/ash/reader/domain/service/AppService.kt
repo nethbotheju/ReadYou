@@ -76,9 +76,23 @@ class AppService @Inject constructor(
             if (updateAvailable) {
                 val latestLog = latest.body ?: ""
                 val latestPublishDate = latest.published_at ?: latest.created_at ?: ""
+                val assets = latest.assets.orEmpty()
+                val apkAssets =
+                    assets.filter { it.name?.endsWith(".apk", ignoreCase = true) == true }
+                val preferredAsset =
+                    if (me.ash.reader.BuildConfig.HAS_KOKORO) {
+                        apkAssets.firstOrNull {
+                            it.name?.contains("Kokoro", ignoreCase = true) == true
+                        }
+                    } else {
+                        apkAssets.firstOrNull {
+                            it.name?.contains("Kokoro", ignoreCase = true) == false
+                        }
+                    }
                 val asset =
-                    latest.assets?.firstOrNull { it.name?.endsWith(".apk", ignoreCase = true) == true }
-                        ?: latest.assets?.firstOrNull()
+                    preferredAsset
+                        ?: apkAssets.firstOrNull()
+                        ?: assets.firstOrNull()
                 val latestSize = asset?.size ?: 0
                 val latestDownloadUrl = asset?.browser_download_url ?: ""
                 val latestVersion =

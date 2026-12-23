@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import me.ash.reader.domain.tts.TtsProvider
 import me.ash.reader.domain.tts.TtsSettings
 
 @Singleton
@@ -19,6 +20,17 @@ constructor(
     private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val _settings = MutableStateFlow(load())
     val settings: StateFlow<TtsSettings> = _settings.asStateFlow()
+
+    fun setProvider(provider: TtsProvider) {
+        prefs.edit().putString(KEY_PROVIDER, provider.name).apply()
+        _settings.update { it.copy(provider = provider) }
+    }
+
+    fun setKokoroVoice(voiceId: String) {
+        val value = voiceId.trim().ifBlank { TtsSettings.DEFAULT_KOKORO_VOICE }
+        prefs.edit().putString(KEY_KOKORO_VOICE, value).apply()
+        _settings.update { it.copy(kokoroVoice = value) }
+    }
 
     fun setEngine(packageName: String) {
         val value = packageName.trim()
@@ -47,8 +59,14 @@ constructor(
 
     private fun load(): TtsSettings =
         TtsSettings(
+            provider =
+                runCatching { TtsProvider.valueOf(prefs.getString(KEY_PROVIDER, null) ?: "") }
+                    .getOrDefault(TtsProvider.SYSTEM),
             enginePackage = prefs.getString(KEY_ENGINE, null).orEmpty(),
             voiceName = prefs.getString(KEY_VOICE, null).orEmpty(),
+            kokoroVoice =
+                prefs.getString(KEY_KOKORO_VOICE, null)?.takeIf { it.isNotBlank() }
+                    ?: TtsSettings.DEFAULT_KOKORO_VOICE,
             speechRate =
                 prefs.getFloat(KEY_SPEECH_RATE, TtsSettings.DEFAULT_SPEECH_RATE)
                     .coerceIn(TtsSettings.MIN_SPEECH_RATE, TtsSettings.MAX_SPEECH_RATE),
@@ -59,6 +77,8 @@ constructor(
 
     private companion object {
         const val PREFS_NAME = "tts_settings"
+        const val KEY_PROVIDER = "provider"
+        const val KEY_KOKORO_VOICE = "kokoro_voice"
         const val KEY_ENGINE = "engine_package"
         const val KEY_VOICE = "voice_name"
         const val KEY_SPEECH_RATE = "speech_rate"

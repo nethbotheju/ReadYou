@@ -23,5 +23,5 @@ jobs:
 
     - name: Unit Test with Gradle Wrapper
       run: |
-        ./gradlew testGithubReleaseUnitTest --max-workers=2 \
-          || ./gradlew testGithubReleaseUnitTest --max-workers=2
+        ./gradlew testGithubStandardReleaseUnitTest --max-workers=2 \
+          || ./gradlew testGithubStandardReleaseUnitTest --max-workers=2
