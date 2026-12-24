@@ -36,7 +36,7 @@ constructor(
                 },
                 onFailure = { error ->
                     Timber.tag("AiDigest").w(error, "Daily digest generation failed")
-                    if (runAttemptCount < 2) Result.retry() else Result.success()
+                    if (runAttemptCount < 5) Result.retry() else Result.success()
                 },
             )
     }

@@ -132,6 +132,8 @@
     <string name="ai_daily_digest">Daily digest</string>
     <string name="ai_daily_digest_desc">Summarize new articles every day</string>
     <string name="ai_delivery_time">Delivery time</string>
+    <string name="ai_exact_alarm_title">Allow exact alarms</string>
+    <string name="ai_exact_alarm_desc">Needed to run the daily digest at the exact time you choose. Tap to allow in system settings.</string>
     <string name="ai_delivery_time_dialog_title">Delivery time</string>
     <string name="ai_generate_now">Generate now</string>
     <string name="ai_generate_now_desc">Create the next digest immediately</string>

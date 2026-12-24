@@ -1,59 +1,144 @@
 package me.ash.reader.domain.service
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.work.BackoffPolicy
-import androidx.work.Constraints
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Calendar
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import me.ash.reader.infrastructure.android.AiDigestAlarmReceiver
+import timber.log.Timber
 
 @Singleton
 class AiDigestScheduler
 @Inject
 constructor(
+    @ApplicationContext private val context: Context,
     private val workManager: WorkManager,
     private val aiSettingsRepository: AiSettingsRepository,
 ) {
+    private val alarmManager: AlarmManager =
+        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
     fun ensureScheduled() {
+        // Remove the legacy periodic work that drifted away from the chosen clock time.
+        workManager.cancelUniqueWork(LEGACY_UNIQUE_WORK_NAME)
         val settings = aiSettingsRepository.settings.value
-        if (!settings.digestEnabled) return
-        enqueue(settings.digestTimeMinutes, ExistingPeriodicWorkPolicy.KEEP)
+        if (!settings.digestEnabled) {
+            cancelDigest()
+            return
+        }
+        scheduleAlarm(settings.digestTimeMinutes)
     }
 
     fun reschedule() {
+        cancelAlarm()
         val settings = aiSettingsRepository.settings.value
         if (!settings.digestEnabled) {
-            workManager.cancelUniqueWork(UNIQUE_WORK_NAME)
+            cancelDigest()
             return
         }
-        enqueue(settings.digestTimeMinutes, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE)
+        scheduleAlarm(settings.digestTimeMinutes)
     }
 
-    private fun enqueue(timeMinutes: Int, policy: ExistingPeriodicWorkPolicy) {
-        val request =
-            PeriodicWorkRequestBuilder<AiDigestWorker>(24, TimeUnit.HOURS)
-                .setInitialDelay(initialDelayMillis(timeMinutes), TimeUnit.MILLISECONDS)
-                .setConstraints(
-                    Constraints.Builder()
-                        .setRequiredNetworkType(NetworkType.CONNECTED)
-                        .build()
+    fun onAlarmFired() {
+        val settings = aiSettingsRepository.settings.value
+        if (!settings.digestEnabled) {
+            cancelDigest()
+            return
+        }
+        scheduleAlarm(settings.digestTimeMinutes)
+        enqueueDigestNow()
+    }
+
+    fun canScheduleExactAlarms(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+
+    private fun cancelDigest() {
+        cancelAlarm()
+        workManager.cancelUniqueWork(UNIQUE_WORK_NAME)
+        workManager.cancelUniqueWork(LEGACY_UNIQUE_WORK_NAME)
+    }
+
+    private fun scheduleAlarm(timeMinutes: Int) {
+        cancelAlarm()
+        val triggerAt = nextTriggerMillis(timeMinutes)
+        val pendingIntent = alarmPendingIntent()
+        try {
+            if (canScheduleExactAlarms()) {
+                alarmManager.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pendingIntent,
                 )
-                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, TimeUnit.SECONDS)
+            } else {
+                alarmManager.setAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    triggerAt,
+                    pendingIntent,
+                )
+            }
+        } catch (th: SecurityException) {
+            Timber.tag(TAG).w(th, "Exact alarm not permitted; falling back to inexact alarm")
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAt,
+                pendingIntent,
+            )
+        }
+    }
+
+    private fun enqueueDigestNow() {
+        val request =
+            OneTimeWorkRequestBuilder<AiDigestWorker>()
+                .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 1, TimeUnit.MINUTES)
                 .addTag(TAG)
                 .build()
-        workManager.enqueueUniquePeriodicWork(UNIQUE_WORK_NAME, policy, request)
+        workManager.enqueueUniqueWork(UNIQUE_WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+    }
+
+    private fun cancelAlarm() {
+        alarmManager.cancel(alarmPendingIntent())
+    }
+
+    private fun alarmPendingIntent(): PendingIntent {
+        val intent =
+            Intent(context, AiDigestAlarmReceiver::class.java)
+                .setAction(ACTION_ALARM)
+        return PendingIntent.getBroadcast(
+            context,
+            ALARM_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
     }
 
     companion object {
-        const val UNIQUE_WORK_NAME = "AI_DIGEST_WORK"
+        const val ACTION_ALARM = "me.ash.reader.action.AI_DIGEST_ALARM"
         const val TAG = "AI_DIGEST"
+        const val UNIQUE_WORK_NAME = "AI_DIGEST_RUN"
+        const val LEGACY_UNIQUE_WORK_NAME = "AI_DIGEST_WORK"
+        private const val ALARM_REQUEST_CODE = 7301
 
         internal fun initialDelayMillis(
+            timeMinutes: Int,
+            now: Long = System.currentTimeMillis(),
+            timeZone: TimeZone = TimeZone.getDefault(),
+        ): Long {
+            val triggerAt = nextTriggerMillis(timeMinutes, now, timeZone)
+            return (triggerAt - now).coerceAtLeast(0L)
+        }
+
+        internal fun nextTriggerMillis(
             timeMinutes: Int,
             now: Long = System.currentTimeMillis(),
             timeZone: TimeZone = TimeZone.getDefault(),
@@ -70,7 +155,7 @@ constructor(
             if (calendar.timeInMillis <= now) {
                 calendar.add(Calendar.DAY_OF_YEAR, 1)
             }
-            return calendar.timeInMillis - now
+            return calendar.timeInMillis
         }
     }
 }

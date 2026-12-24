@@ -1,6 +1,12 @@
 package me.ash.reader.ui.page.settings.ai
 
+import android.app.AlarmManager
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -37,6 +44,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import java.util.Calendar
 import me.ash.reader.R
 import me.ash.reader.domain.ai.AiProvider
@@ -60,9 +70,31 @@ fun AiSettingsPage(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val settings = viewModel.settings.collectAsStateValue()
     val uiState = viewModel.uiState.collectAsStateValue()
     val provider = settings.provider
+    val alarmManager = remember {
+        context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    }
+    var canScheduleExactAlarms by remember {
+        mutableStateOf(
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+        )
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME) {
+                    canScheduleExactAlarms =
+                        Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+                            alarmManager.canScheduleExactAlarms()
+                    viewModel.onSettingsResumed()
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     var providerDialogVisible by remember { mutableStateOf(false) }
     var apiKeyDialogVisible by remember { mutableStateOf(false) }
@@ -171,6 +203,34 @@ fun AiSettingsPage(
                         desc = formatTime(context, settings.digestTimeMinutes),
                         onClick = { timeDialogVisible = true },
                     ) {}
+                    if (
+                        settings.digestEnabled &&
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                            !canScheduleExactAlarms
+                    ) {
+                        SettingItem(
+                            title = stringResource(R.string.ai_exact_alarm_title),
+                            desc = stringResource(R.string.ai_exact_alarm_desc),
+                            onClick = {
+                                val packageUri = Uri.parse("package:${context.packageName}")
+                                try {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                                            packageUri,
+                                        )
+                                    )
+                                } catch (_: ActivityNotFoundException) {
+                                    context.startActivity(
+                                        Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            packageUri,
+                                        )
+                                    )
+                                }
+                            },
+                        ) {}
+                    }
                     SettingItem(
                         title = stringResource(R.string.ai_generate_now),
                         desc = generateDesc,

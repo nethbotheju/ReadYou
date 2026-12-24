@@ -67,6 +67,12 @@ constructor(
         }
     }
 
+    fun onSettingsResumed() {
+        if (settings.value.digestEnabled) {
+            aiDigestScheduler.ensureScheduled()
+        }
+    }
+
     fun testConnection() {
         if (_uiState.value.isTesting) return
         viewModelScope.launch {
