@@ -1,5 +1,6 @@
 package me.ash.reader.ui.component
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +34,7 @@ import me.ash.reader.ui.ext.collectAsStateValue
 fun TtsMiniPlayer(
     modifier: Modifier = Modifier,
     textToSpeechManager: TextToSpeechManager,
+    onOpenOwner: (() -> Unit)? = null,
 ) {
     val state = textToSpeechManager.stateFlow.collectAsStateValue()
     val title = textToSpeechManager.sessionTitle.collectAsStateValue()
@@ -87,14 +89,24 @@ fun TtsMiniPlayer(
                         }
                     }
                 }
-                Text(
-                    text = title.orEmpty(),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                )
+                Box(
+                    modifier =
+                        Modifier.weight(1f)
+                            .height(48.dp)
+                            .clickable(enabled = onOpenOwner != null) {
+                                onOpenOwner?.invoke()
+                            }
+                            .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    Text(
+                        text = title.orEmpty(),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 IconButton(
                     modifier = Modifier.size(48.dp),
                     onClick = { textToSpeechManager.stop() },

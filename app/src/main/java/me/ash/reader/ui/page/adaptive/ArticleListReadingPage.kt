@@ -180,6 +180,22 @@ fun ArticleListReaderPage(
                                         .fillMaxWidth()
                                         .zIndex(2f),
                                 textToSpeechManager = viewModel.textToSpeechManager,
+                                onOpenOwner =
+                                    ttsOwnerId?.let { ownerId ->
+                                        {
+                                            linkBackStack.clear()
+                                            scope.launch {
+                                                navigator.navigateTo(
+                                                    pane = ListDetailPaneScaffoldRole.Detail,
+                                                    contentKey =
+                                                        ArticleData(
+                                                            articleId = ownerId,
+                                                            listIndex = null,
+                                                        ),
+                                                )
+                                            }
+                                        }
+                                    },
                             )
                         }
                     }

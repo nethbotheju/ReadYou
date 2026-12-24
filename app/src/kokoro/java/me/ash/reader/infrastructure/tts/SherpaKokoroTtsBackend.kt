@@ -229,8 +229,7 @@ constructor(
                         silenceScale = 0.2f
                     }
                 candidate = OfflineTts(null, config)
-                val test = candidate.generate("...", 3, 1.0f)
-                if (test != null && test.samples.isNotEmpty()) {
+                if (candidate.sampleRate() > 0) {
                     Timber.tag(TAG).i("Loaded Kokoro with provider=$provider threads=$numThreads")
                     return candidate
                 }

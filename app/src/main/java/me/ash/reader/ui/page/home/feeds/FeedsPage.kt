@@ -102,6 +102,7 @@ fun FeedsPage(
     subscribeViewModel: SubscribeViewModel = hiltViewModel(),
     navigateToSettings: () -> Unit,
     navigationToFlow: () -> Unit,
+    navigateToArticle: (String) -> Unit,
     navigateToAccountList: () -> Unit,
     navigateToAccountDetail: (Int) -> Unit,
 ) {
@@ -188,12 +189,17 @@ fun FeedsPage(
         //        containerTonalElevation = groupListTonalElevation.value.dp,
         topBar = {
             val ttsState = feedsViewModel.textToSpeechManager.stateFlow.collectAsStateValue()
+            val ttsOwnerId =
+                feedsViewModel.textToSpeechManager.sessionOwnerId.collectAsStateValue()
             val ttsActive =
                 ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Preparing ||
                     ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Reading ||
                     ttsState is me.ash.reader.infrastructure.android.TextToSpeechManager.State.Paused
             Column {
-                TtsMiniPlayer(textToSpeechManager = feedsViewModel.textToSpeechManager)
+                TtsMiniPlayer(
+                    textToSpeechManager = feedsViewModel.textToSpeechManager,
+                    onOpenOwner = ttsOwnerId?.let { ownerId -> { navigateToArticle(ownerId) } },
+                )
                 TopAppBar(
                     modifier =
                         Modifier.clickable(

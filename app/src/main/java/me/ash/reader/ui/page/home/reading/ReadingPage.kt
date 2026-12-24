@@ -395,6 +395,8 @@ fun ReadingPage(
                                 .fillMaxWidth()
                                 .zIndex(2f),
                         textToSpeechManager = viewModel.textToSpeechManager,
+                        onOpenOwner =
+                            ttsOwnerId?.let { ownerId -> { onOpenArticle(ownerId) } },
                     )
                 }
             }

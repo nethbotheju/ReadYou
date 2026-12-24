@@ -526,8 +526,6 @@ constructor(
                         return@runOnMain
                     }
                     kokoroAudioTrack = track
-                    runCatching { track.play() }
-                    _stateFlow.value = State.Reading(1, kokoroSegments.size)
                     startKokoroJobs(token, queue, track, voice, speed, segments, sampleRate)
                 }
             }
@@ -605,6 +603,7 @@ constructor(
             coroutineScope.launch(Dispatchers.IO) {
                 var framesWritten = 0L
                 var lastChunk = -1
+                var startedPlaying = false
                 try {
                     while (token == kokoroSessionToken) {
                         val packet =
@@ -614,6 +613,28 @@ constructor(
                                 null
                             } ?: continue
                         if (packet.isEnd) break
+                        if (!startedPlaying) {
+                            val started =
+                                runOnMainResult {
+                                    if (token == kokoroSessionToken) {
+                                        kokoroCurrentChunk = packet.chunkIndex
+                                        _stateFlow.value =
+                                            State.Reading(
+                                                current =
+                                                    (packet.chunkIndex + 1).coerceAtMost(
+                                                        kokoroSegments.size
+                                                    ),
+                                                total = kokoroSegments.size,
+                                            )
+                                        runCatching { track.play() }.isSuccess
+                                    } else {
+                                        false
+                                    }
+                                }
+                            if (!started) break
+                            startedPlaying = true
+                            lastChunk = packet.chunkIndex
+                        }
                         if (packet.chunkIndex != lastChunk) {
                             lastChunk = packet.chunkIndex
                             runOnMain {
@@ -1053,8 +1074,6 @@ constructor(
         val result = currentTts.speak(chunk, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
         if (result == TextToSpeech.ERROR) {
             failSession()
-        } else {
-            _stateFlow.value = State.Reading(index + 1, sessionChunks.size)
         }
     }
 
